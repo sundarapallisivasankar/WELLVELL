@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+/* Manual dark-mode toggle (class strategy) instead of Tailwind v4's
+   default prefers-color-scheme-only behavior. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Brand palette - deep blue / purple / cyan on charcoal, per brief */
+  --color-void-950: #06070c;
+  --color-void-900: #090c14;
+  --color-void-800: #10141f;
+  --color-void-700: #161b29;
+  --color-void-600: #1e2436;
+  --color-void-500: #2a3149;
+
+  --color-circuit-400: #6b8bff;
+  --color-circuit-500: #2f5dff;
+  --color-circuit-600: #1c3fd6;
+
+  --color-signal-400: #a78bfa;
+  --color-signal-500: #8b5cf6;
+  --color-signal-600: #6d3ff0;
+
+  --color-trace-300: #67e8f9;
+  --color-trace-400: #22d3ee;
+  --color-trace-500: #0dabc9;
+
+  --color-paper-50: #f6f7fb;
+  --color-paper-100: #eef0f7;
+  --color-ink-900: #0b1220;
+  --color-ink-700: #2a3145;
+  --color-slate-400: #96a0b5;
+  --color-slate-500: #7c8598;
+}
+
+@layer base {
+  * {
+    @apply border-void-500/20;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-void-900 text-slate-100 font-body antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  html.light body {
+    @apply bg-paper-50 text-ink-900;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    background: var(--color-signal-500);
+    color: white;
+  }
+
+  /* Respect reduced-motion preferences site-wide */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Eyebrow / kicker label used above section headings, mono for a
+     PCB-silkscreen feel that ties into the studio's hardware work. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase text-trace-400;
+  }
+
+  /* Glass card surface used throughout - dark mode gets true
+     glassmorphism, light mode gets a clean flat card. */
+  .glass-card {
+    @apply bg-white/[0.035] dark:bg-white/[0.035] backdrop-blur-xl border border-white/[0.08] rounded-2xl;
+  }
+  html.light .glass-card {
+    @apply bg-white border-ink-900/[0.06] shadow-[0_1px_2px_rgba(11,18,32,0.04)];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold text-sm text-white
+      bg-gradient-to-r from-circuit-500 to-signal-500 shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_8px_24px_-8px_rgba(47,93,255,0.55)]
+      transition-all duration-300 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_12px_32px_-6px_rgba(139,92,246,0.6)] hover:-translate-y-0.5 active:translate-y-0;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold text-sm
+      border border-white/15 text-slate-100 backdrop-blur-sm
+      transition-all duration-300 hover:border-trace-400/60 hover:text-trace-300 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  html.light .btn-secondary {
+    @apply border-ink-900/15 text-ink-900 hover:border-circuit-500/60 hover:text-circuit-600;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-circuit-400 via-signal-400 to-trace-400 bg-clip-text text-transparent;
+  }
+
+  /* PCB-trace section divider: a thin line with a "via" node in the
+     middle, standing in for a plain <hr> between major sections. */
+  .trace-divider {
+    @apply relative h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent;
+  }
+  .trace-divider::before {
+    content: "";
+    @apply absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-trace-400 shadow-[0_0_12px_2px_rgba(34,211,238,0.7)];
+  }
+
+  .section-pad {
+    @apply px-6 sm:px-10 lg:px-16 xl:px-24;
+  }
+
+  /* Full-bleed dark scrim behind the Hero content - adapts to a
+     lighter version in light mode instead of forcing a dark hero. */
+  .hero-scrim {
+    @apply absolute inset-0 bg-gradient-to-b from-void-900/40 via-void-900/70 to-void-900;
+  }
+  html.light .hero-scrim {
+    @apply bg-gradient-to-b from-paper-50/20 via-paper-50/70 to-paper-50;
+  }
+
+  /* Alternating section background used to break up long homepage
+     scroll (Services, Why Choose Us, Team, FAQ). */
+  .section-alt {
+    @apply bg-void-950/40;
+  }
+  html.light .section-alt {
+    @apply bg-paper-100/80;
+  }
+
+  .nav-surface {
+    @apply bg-void-900/80 backdrop-blur-xl border-b border-white/[0.06];
+  }
+  html.light .nav-surface {
+    @apply bg-paper-50/85 border-b border-ink-900/[0.06];
+  }
+
+  .footer-surface {
+    @apply border-t border-white/[0.06] bg-void-950;
+  }
+  html.light .footer-surface {
+    @apply border-t border-ink-900/10 bg-paper-100;
+  }
+
+  /* Form input surface used by FormField.jsx across the Quote,
+     Contact, and Client Portal forms. */
+  .input-field {
+    @apply w-full rounded-xl bg-white/[0.03] border border-white/10 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-trace-400/60 focus:ring-1 focus:ring-trace-400/30 transition-colors;
+  }
+  html.light .input-field {
+    background-color: rgba(11, 18, 32, 0.03);
+    border-color: rgba(11, 18, 32, 0.15);
+    color: var(--color-ink-900);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* --- Light-mode adaptation layer ---
+     Most components were written with a dark-mode-first palette:
+     text-slate-*, border-white/*, bg-white/[...]. Rather than adding
+     dark:/light: variants to every single usage across every
+     section, remap the specific shades actually in use when the
+     light theme is active, so contrast and visible borders hold up
+     app-wide without a full per-component rewrite. All scoped under
+     html.light, so dark mode (the default) is completely unaffected. */
+
+  html.light .text-slate-50,
+  html.light .text-slate-100,
+  html.light .text-slate-200 {
+    color: var(--color-ink-900);
+  }
+  html.light .text-slate-300,
+  html.light .text-slate-400 {
+    color: #47536b;
+  }
+  html.light .text-slate-500,
+  html.light .text-slate-600 {
+    color: #6b7690;
+  }
+  html.light .placeholder\:text-slate-600::placeholder {
+    color: #9aa4b8;
+  }
+
+  /* Translucent white borders/fills -> translucent ink equivalents,
+     so cards, pills, and form inputs stay visible on a light page. */
+  html.light .border-white\/10,
+  html.light .border-white\/15 {
+    border-color: rgba(11, 18, 32, 0.12);
+  }
+  html.light .border-white\/\[0\.06\],
+  html.light .border-white\/\[0\.08\] {
+    border-color: rgba(11, 18, 32, 0.08);
+  }
+  html.light .bg-white\/\[0\.03\],
+  html.light .bg-white\/\[0\.035\],
+  html.light .bg-white\/\[0\.04\] {
+    background-color: rgba(11, 18, 32, 0.035);
+  }
+  html.light .bg-white\/5,
+  html.light .hover\:bg-white\/5:hover {
+    background-color: rgba(11, 18, 32, 0.05);
+  }
+  html.light .hover\:border-white\/20:hover {
+    border-color: rgba(11, 18, 32, 0.22);
+  }
+  html.light .bg-white\/10,
+  html.light .bg-white\/15 {
+    background-color: rgba(11, 18, 32, 0.12);
+  }
+}

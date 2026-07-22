@@ -1,0 +1,19 @@
+import {
+  FiCode, FiLayout, FiShoppingCart, FiPieChart, FiPenTool, FiCpu, FiHardDrive,
+  FiWifi, FiZap, FiTerminal, FiRefreshCw, FiShare2, FiDatabase, FiCompass,
+  FiBookOpen, FiActivity, FiCloud, FiBox,
+} from 'react-icons/fi';
+
+// Maps the icon key stored in MongoDB (e.g. "FiCode") to the actual
+// react-icons component, so new services just need a string in the
+// database instead of a code change here — as long as the icon
+// already exists in this small allow-list.
+const ICONS = {
+  FiCode, FiLayout, FiShoppingCart, FiPieChart, FiPenTool, FiCpu, FiHardDrive,
+  FiWifi, FiZap, FiTerminal, FiRefreshCw, FiShare2, FiDatabase, FiCompass,
+  FiBookOpen, FiActivity, FiCloud,
+};
+
+export function getIcon(key) {
+  return ICONS[key] || FiBox;
+}

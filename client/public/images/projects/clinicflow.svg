@@ -1,0 +1,22 @@
+<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#2F5DFF"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="white" stroke-opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#0A0E17"/>
+  <rect width="800" height="450" fill="url(#g)" opacity="0.22"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  
+  <rect x="120" y="100" width="560" height="250" rx="14" fill="none" stroke="#67e8f9" stroke-opacity="0.5" stroke-width="2"/>
+  <rect x="150" y="260" width="40" height="60" fill="#22D3EE" fill-opacity="0.5"/>
+  <rect x="210" y="220" width="40" height="100" fill="#2F5DFF" fill-opacity="0.5"/>
+  <rect x="270" y="180" width="40" height="140" fill="#8B5CF6" fill-opacity="0.5"/>
+  <rect x="330" y="240" width="40" height="80" fill="#22D3EE" fill-opacity="0.5"/>
+  <path d="M150 200 L250 170 L350 190 L450 140 L550 160" stroke="#67e8f9" stroke-width="2" fill="none"/>
+
+</svg>
