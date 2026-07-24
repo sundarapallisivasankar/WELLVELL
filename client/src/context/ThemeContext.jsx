@@ -6,7 +6,7 @@ const ThemeContext = createContext(null);
 // glassmorphic tech aesthetic); light mode is fully supported too.
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    const stored = window.localStorage.getItem('nexbuild-theme');
+    const stored = window.localStorage.getItem('wellvell-theme');
     return stored === 'light' ? 'light' : 'dark';
   });
 
@@ -14,7 +14,7 @@ export function ThemeProvider({ children }) {
     const root = document.documentElement;
     root.classList.remove('dark', 'light');
     root.classList.add(theme);
-    window.localStorage.setItem('nexbuild-theme', theme);
+    window.localStorage.setItem('wellvell-theme', theme);
   }, [theme]);
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));

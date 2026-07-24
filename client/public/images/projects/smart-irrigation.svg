@@ -1,24 +1,24 @@
 <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2F5DFF"/>
-      <stop offset="100%" stop-color="#22D3EE"/>
+      <stop offset="0%" stop-color="#0E8F63"/>
+      <stop offset="100%" stop-color="#2DD4C0"/>
     </linearGradient>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" fill="none" stroke="white" stroke-opacity="0.06"/>
     </pattern>
   </defs>
-  <rect width="800" height="450" fill="#0A0E17"/>
+  <rect width="800" height="450" fill="#080B0D"/>
   <rect width="800" height="450" fill="url(#g)" opacity="0.22"/>
   <rect width="800" height="450" fill="url(#grid)"/>
   
-  <circle cx="400" cy="225" r="34" fill="none" stroke="#22D3EE" stroke-opacity="0.6" stroke-width="2"/>
-  <circle cx="400" cy="225" r="70" fill="none" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1.5"/>
-  <circle cx="400" cy="225" r="106" fill="none" stroke="#22D3EE" stroke-opacity="0.18" stroke-width="1.5"/>
-  <circle cx="400" cy="225" r="6" fill="#67e8f9"/>
-  <circle cx="220" cy="140" r="4" fill="#8B5CF6"/><line x1="400" y1="225" x2="220" y2="140" stroke="#8B5CF6" stroke-opacity="0.5"/>
-  <circle cx="580" cy="140" r="4" fill="#6b8bff"/><line x1="400" y1="225" x2="580" y2="140" stroke="#6b8bff" stroke-opacity="0.5"/>
-  <circle cx="240" cy="330" r="4" fill="#a78bfa"/><line x1="400" y1="225" x2="240" y2="330" stroke="#a78bfa" stroke-opacity="0.5"/>
-  <circle cx="570" cy="330" r="4" fill="#22D3EE"/><line x1="400" y1="225" x2="570" y2="330" stroke="#22D3EE" stroke-opacity="0.5"/>
+  <circle cx="400" cy="225" r="34" fill="none" stroke="#2DD4C0" stroke-opacity="0.6" stroke-width="2"/>
+  <circle cx="400" cy="225" r="70" fill="none" stroke="#2DD4C0" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="400" cy="225" r="106" fill="none" stroke="#2DD4C0" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="400" cy="225" r="6" fill="#7FE6D9"/>
+  <circle cx="220" cy="140" r="4" fill="#12968F"/><line x1="400" y1="225" x2="220" y2="140" stroke="#12968F" stroke-opacity="0.5"/>
+  <circle cx="580" cy="140" r="4" fill="#2FA374"/><line x1="400" y1="225" x2="580" y2="140" stroke="#2FA374" stroke-opacity="0.5"/>
+  <circle cx="240" cy="330" r="4" fill="#2DBFAE"/><line x1="400" y1="225" x2="240" y2="330" stroke="#2DBFAE" stroke-opacity="0.5"/>
+  <circle cx="570" cy="330" r="4" fill="#2DD4C0"/><line x1="400" y1="225" x2="570" y2="330" stroke="#2DD4C0" stroke-opacity="0.5"/>
 
 </svg>

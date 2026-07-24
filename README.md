@@ -1,7 +1,7 @@
-# Nexbuild Studio — Freelancing Startup Website
+# Wellvell — "Seamless Systems. Infinite Growth." Website
 
-A production-ready MERN stack website for a student engineering/freelancing team offering
-web development, UI/UX design, and hardware (PCB, IoT, embedded) services.
+A production-ready MERN stack website for Wellvell, rebranded from an earlier template build.
+Covers web development, product design, and systems/integration services out of the box.
 
 Built with **React + Vite + Tailwind CSS v4 + Framer Motion + GSAP** on the frontend and
 **Node.js + Express + MongoDB (Mongoose)** on the backend.
@@ -45,7 +45,7 @@ larger UI build to be genuinely useful):
 ## Project structure
 
 ```
-freelance-startup/
+wellvell/
 ├── backend/                 # Express + MongoDB API
 │   ├── config/               # DB connection, shared constants/enums
 │   ├── controllers/           # Route handlers (factory.js = generic CRUD)
@@ -158,11 +158,10 @@ insert into the `services` collection with `isComingSoon: true` — no frontend 
 
 ## Design notes
 
-The visual identity ties directly into what this team actually does: a "circuit trace"
-motif (thin glowing lines connecting nodes, echoing a PCB) runs through the intro
-animation, the hero background, section dividers, and card hover states, tying the
-software side of the business to the hardware side rather than using a generic gradient
-theme. Typography pairs Space Grotesk (display) with Plus Jakarta Sans (body) and IBM Plex
+The visual identity is built directly from the Wellvell logo: a flowing-ribbon motif (soft
+gradient curves with glowing points drifting along them, rather than snapping node-to-node)
+runs through the intro animation, the hero background, section dividers, and CTA panel -
+echoing the checkmark swoosh in the Wellvell mark and the "seamless" part of the tagline. Typography pairs Space Grotesk (display) with Plus Jakarta Sans (body) and IBM Plex
 Mono (stats, tags, form labels) for a technical-but-warm feel.
 
 Both dark mode (default) and light mode are fully supported via a class-based theme
@@ -180,3 +179,11 @@ deliverable is built and functional, and everything described in the brief itsel
 "future-ready" has real, extensible architecture (schemas, APIs, routes, and in some cases
 placeholder UI) waiting for you to build the next layer on top — without needing to
 restructure anything that already exists.
+
+**On the rebrand specifically:** the logo, name, color system, tagline, animation motif,
+and hero copy are now fully Wellvell. The deeper content - the specific services listed,
+sample projects, team bios, pricing tiers, and testimonials - is still generic placeholder
+copy carried over from the template, since I don't have details on Wellvell's actual
+service lineup, past projects, or team. Everything there comes from `backend/seed/data.js`
+(and its frontend mirror in `client/src/data/fallbackData.js`) - swap that content for the
+real thing and it'll flow through the whole site automatically.

@@ -18,7 +18,7 @@ export default function FeaturedProjects() {
       <SectionHeading
         eyebrow="Featured Work"
         title="Projects we're proud of"
-        description="A mix of web platforms, embedded systems, and hardware — filterable in full on the projects page."
+        description="A mix of web platforms, internal tools, and full product builds — filterable in full on the projects page."
       />
 
       <motion.div

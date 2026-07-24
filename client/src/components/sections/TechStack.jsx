@@ -5,9 +5,9 @@ import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 // Static by design: these are the tools the team actually uses day
 // to day, not admin-managed content like services/projects are.
 const TECHNOLOGIES = [
-  'React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'Python', 'Java',
-  'Git', 'GitHub', 'Docker', 'Arduino', 'ESP32', 'Fusion 360', 'KiCad',
-  'EasyEDA', 'Altium', 'HTML5', 'CSS3', 'Tailwind CSS', 'REST APIs',
+  'React', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Python', 'TypeScript',
+  'Git', 'GitHub', 'Docker', 'AWS', 'Redis', 'GraphQL', 'Stripe',
+  'HTML5', 'CSS3', 'Tailwind CSS', 'REST APIs', 'Figma', 'Kubernetes',
 ];
 
 export default function TechStack() {

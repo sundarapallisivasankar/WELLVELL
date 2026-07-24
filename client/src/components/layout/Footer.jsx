@@ -11,8 +11,8 @@ const quickLinks = [
 
 const serviceLinks = [
   { label: 'Web Development', href: '/#services' },
-  { label: 'PCB & Embedded', href: '/#services' },
-  { label: 'IoT Solutions', href: '/#services' },
+  { label: 'Systems & Integrations', href: '/#services' },
+  { label: 'Product Development', href: '/#services' },
   { label: 'UI/UX Design', href: '/#services' },
 ];
 
@@ -32,15 +32,15 @@ export default function Footer() {
         <div className="col-span-2">
           <Logo />
           <p className="mt-4 text-sm text-slate-400 max-w-xs leading-relaxed">
-            A small team of engineers building web, hardware, and everything in between —
-            for startups, businesses, and research projects that need it done right.
+            We build the systems, software, and digital infrastructure that let growing
+            businesses move faster — seamless systems, infinite growth.
           </p>
           <div className="flex items-center gap-3 mt-5">
             {[
               { icon: FiGithub, href: 'https://github.com', label: 'GitHub' },
               { icon: FiLinkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
               { icon: FiInstagram, href: 'https://instagram.com', label: 'Instagram' },
-              { icon: FiMail, href: 'mailto:hello@nexbuild.dev', label: 'Email' },
+              { icon: FiMail, href: 'mailto:hello@wellvell.com', label: 'Email' },
             ].map(({ icon: Icon, href, label }) => (
               <a
                 key={label}
@@ -64,7 +64,7 @@ export default function Footer() {
       <div className="trace-divider" />
 
       <div className="section-pad py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <p>&copy; {year} Nexbuild Studio. All rights reserved.</p>
+        <p>&copy; {year} Wellvell. All rights reserved.</p>
         <div className="flex items-center gap-5">
           <Link to="/privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-slate-300 transition-colors">Terms of Service</Link>

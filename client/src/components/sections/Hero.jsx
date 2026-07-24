@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi';
-import CircuitBackground from '@/components/ui/CircuitBackground';
+import FlowBackground from '@/components/ui/FlowBackground';
 import { fadeUp, staggerContainer } from '@/animations/variants';
 
 export default function Hero() {
@@ -41,7 +41,7 @@ export default function Hero() {
   return (
     <section ref={sectionRef} id="top" className="relative min-h-screen flex items-center overflow-hidden pt-28 pb-20">
       <div className="absolute inset-0">
-        <CircuitBackground className="w-full h-full opacity-[0.35] dark:opacity-[0.35]" />
+        <FlowBackground className="w-full h-full opacity-[0.35] dark:opacity-[0.35]" />
         <div className="hero-scrim" />
       </div>
       <div ref={blobA} className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-signal-500/20 blur-[120px]" />
@@ -54,19 +54,19 @@ export default function Hero() {
         animate="show"
       >
         <motion.span variants={fadeUp} className="eyebrow">
-          // Full-Stack &amp; Hardware Engineering Studio
+          // Seamless Systems. Infinite Growth.
         </motion.span>
 
         <motion.h1
           variants={fadeUp}
           className="max-w-4xl text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] text-slate-50"
         >
-          Engineering Digital Solutions <span className="gradient-text">for Tomorrow</span>
+          Systems Built to <span className="gradient-text">Grow Without Friction</span>
         </motion.h1>
 
         <motion.p variants={fadeUp} className="max-w-xl text-base sm:text-lg text-slate-400 leading-relaxed">
-          We design and build web applications, dashboards, and e-commerce platforms — and the PCBs,
-          firmware, and IoT systems behind them. One team, from schematic to ship date.
+          We design and build the software, platforms, and digital infrastructure that let
+          growing businesses move faster — from first product to full-scale systems.
         </motion.p>
 
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center gap-4 mt-2">
@@ -82,7 +82,7 @@ export default function Hero() {
           variants={fadeUp}
           className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 mt-10 font-mono text-xs text-slate-500"
         >
-          {['React', 'Node.js', 'MongoDB', 'ESP32', 'KiCad'].map((tech) => (
+          {['React', 'Node.js', 'MongoDB', 'AWS', 'Docker'].map((tech) => (
             <span key={tech} className="tracking-wide">{tech}</span>
           ))}
         </motion.div>

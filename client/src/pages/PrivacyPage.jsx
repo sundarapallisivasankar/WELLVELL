@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           your login session. We don't use third-party tracking cookies.
         </Section>
         <Section title="Contact">
-          Questions about this policy can be sent to hello@nexbuild.dev.
+          Questions about this policy can be sent to hello@wellvell.com.
         </Section>
       </div>
     </div>

@@ -19,7 +19,7 @@ export default function Process() {
       <SectionHeading
         eyebrow="How We Work"
         title="An eight-step process, every time"
-        description="The same sequence for a landing page and a full hardware build — it's what keeps timelines honest."
+        description="The same sequence for a landing page and a full platform build — it's what keeps timelines honest."
       />
 
       <motion.ol

@@ -119,7 +119,7 @@ export default function ContactPage() {
           className="lg:col-span-2 flex flex-col gap-5"
         >
           <motion.div variants={fadeUp} className="glass-card p-6 flex flex-col gap-5">
-            <ContactRow icon={FiMail} label="Email" value="hello@nexbuild.dev" href="mailto:hello@nexbuild.dev" />
+            <ContactRow icon={FiMail} label="Email" value="hello@wellvell.com" href="mailto:hello@wellvell.com" />
             <ContactRow icon={FiPhone} label="Phone" value="+91 00000 00000" href="tel:+910000000000" />
             <ContactRow icon={FiMapPin} label="Location" value="Vijayawada, Andhra Pradesh, India" />
             <ContactRow icon={FiMessageCircle} label="WhatsApp" value="Chat with us" href={`https://wa.me/${WHATSAPP_NUMBER}`} external />

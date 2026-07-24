@@ -1,5 +1,5 @@
 {
-  "name": "freelance-startup-backend",
+  "name": "wellvell-backend",
   "version": "1.0.0",
   "description": "Backend API for the freelancing startup website (MERN stack)",
   "main": "server.js",

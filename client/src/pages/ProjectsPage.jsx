@@ -7,7 +7,7 @@ import { useFetchData } from '@/hooks/useFetchData';
 import { getProjects } from '@/services/contentService';
 import { fallbackProjects } from '@/data/fallbackData';
 
-const CATEGORIES = ['All', 'Web', 'IoT', 'PCB', 'Embedded', 'Automation', 'AI'];
+const CATEGORIES = ['All', 'Web', 'Systems', 'Automation', 'Data', 'AI'];
 
 export default function ProjectsPage() {
   const { data: projects, loading } = useFetchData(getProjects, fallbackProjects);
@@ -23,7 +23,7 @@ export default function ProjectsPage() {
       <SectionHeading
         eyebrow="Our Work"
         title="Every project, filterable by category"
-        description="Web platforms, embedded builds, PCBs, and everything in between."
+        description="Web platforms, internal tools, and everything in between."
       />
 
       <div className="flex flex-wrap justify-center gap-2 mt-10">

@@ -5,8 +5,8 @@ import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { stats } from '@/data/fallbackData';
 
 const VALUES = [
-  { title: 'Mission', body: 'Give small teams and growing businesses access to the same engineering quality as a full-size studio.' },
-  { title: 'Vision', body: 'Become the technical partner founders and students call first — for software and for hardware.' },
+  { title: 'Mission', body: 'Give growing businesses access to the same systems quality as a full-size engineering team.' },
+  { title: 'Vision', body: 'Become the technical partner founders call first — at every stage of growth.' },
   { title: 'Core Values', body: 'Honest timelines, clean code, and clear communication from the first call to final delivery.' },
 ];
 
@@ -15,8 +15,8 @@ export default function About() {
     <section id="about" className="section-pad py-24 lg:py-32">
       <SectionHeading
         eyebrow="About Us"
-        title="A small team built for serious engineering work"
-        description="We're a team of engineering students who treat every project like a production system — because for our clients, it is one. Software and hardware, under one roof."
+        title="A small team built for serious systems work"
+        description="We're a systems-minded team who treats every project like production infrastructure — because for our clients, it is one. Seamless systems, built to grow with you."
       />
 
       <motion.div

@@ -26,7 +26,7 @@ export default function Services() {
       <SectionHeading
         eyebrow="Services"
         title="What we build"
-        description="From a single landing page to a full hardware + software product — pick a service, or tell us the problem and we'll figure out the right combination."
+        description="From a single landing page to a full platform build — pick a service, or tell us the problem and we'll figure out the right combination."
       />
 
       <div className="flex flex-wrap justify-center gap-2 mt-10">

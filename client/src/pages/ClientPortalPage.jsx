@@ -27,11 +27,11 @@ export default function ClientPortalPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const token = window.localStorage.getItem('nexbuild-token');
+    const token = window.localStorage.getItem('wellvell-token');
     if (!token) return;
     getCurrentUser()
       .then((res) => setUser(res.data ?? res))
-      .catch(() => window.localStorage.removeItem('nexbuild-token'));
+      .catch(() => window.localStorage.removeItem('wellvell-token'));
   }, []);
 
   const update = (field, value) => setForm((f) => ({ ...f, [field]: value }));
@@ -44,7 +44,7 @@ export default function ClientPortalPage() {
       const action = mode === 'login' ? loginClient : registerClient;
       const res = await action(form);
       const payload = res.data ?? res;
-      window.localStorage.setItem('nexbuild-token', payload.token);
+      window.localStorage.setItem('wellvell-token', payload.token);
       setUser(payload.user);
       setStatus('idle');
     } catch (err) {
@@ -54,7 +54,7 @@ export default function ClientPortalPage() {
   };
 
   const handleLogout = () => {
-    window.localStorage.removeItem('nexbuild-token');
+    window.localStorage.removeItem('wellvell-token');
     setUser(null);
   };
 

@@ -9,7 +9,7 @@ const api = axios.create({
 
 // Attaches the JWT for future admin / client-portal authenticated calls.
 api.interceptors.request.use((config) => {
-  const token = window.localStorage.getItem('nexbuild-token');
+  const token = window.localStorage.getItem('wellvell-token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });

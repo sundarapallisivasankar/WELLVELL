@@ -1,7 +1,7 @@
 import {
   FiCode, FiLayout, FiShoppingCart, FiPieChart, FiPenTool, FiCpu, FiHardDrive,
   FiWifi, FiZap, FiTerminal, FiRefreshCw, FiShare2, FiDatabase, FiCompass,
-  FiBookOpen, FiActivity, FiCloud, FiBox,
+  FiBookOpen, FiActivity, FiCloud, FiBox, FiLink, FiLayers, FiBarChart2,
 } from 'react-icons/fi';
 
 // Maps the icon key stored in MongoDB (e.g. "FiCode") to the actual
@@ -11,7 +11,7 @@ import {
 const ICONS = {
   FiCode, FiLayout, FiShoppingCart, FiPieChart, FiPenTool, FiCpu, FiHardDrive,
   FiWifi, FiZap, FiTerminal, FiRefreshCw, FiShare2, FiDatabase, FiCompass,
-  FiBookOpen, FiActivity, FiCloud,
+  FiBookOpen, FiActivity, FiCloud, FiLink, FiLayers, FiBarChart2,
 };
 
 export function getIcon(key) {

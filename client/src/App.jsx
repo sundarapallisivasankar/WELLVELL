@@ -45,11 +45,11 @@ function RouteFallback() {
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(() => {
-    return typeof window !== 'undefined' && !window.sessionStorage.getItem('nexbuild-intro-seen');
+    return typeof window !== 'undefined' && !window.sessionStorage.getItem('wellvell-intro-seen');
   });
 
   const completeIntro = () => {
-    window.sessionStorage.setItem('nexbuild-intro-seen', '1');
+    window.sessionStorage.setItem('wellvell-intro-seen', '1');
     setShowIntro(false);
   };
 

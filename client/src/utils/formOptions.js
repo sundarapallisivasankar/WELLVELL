@@ -8,9 +8,8 @@ export const PROJECT_TYPES = [
   'Web Application',
   'E-Commerce Store',
   'Dashboard / Admin Panel',
-  'PCB / Hardware Design',
-  'IoT / Embedded System',
-  'Automation System',
+  'Systems Integration',
+  'Business Automation',
   'College Project',
   'Other',
 ];

@@ -20,7 +20,7 @@ const REASONS = [
 export default function WhyChooseUs() {
   return (
     <section className="section-pad py-24 lg:py-32 section-alt">
-      <SectionHeading eyebrow="Why Nexbuild" title="Reasons teams choose to work with us" />
+      <SectionHeading eyebrow="Why Wellvell" title="Reasons teams choose to work with us" />
 
       <motion.div
         className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-14 max-w-6xl mx-auto"

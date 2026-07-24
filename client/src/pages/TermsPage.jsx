@@ -7,8 +7,8 @@ export default function TermsPage() {
       <div className="max-w-2xl mx-auto lg:mx-0 mt-10 flex flex-col gap-6 text-sm text-slate-400 leading-relaxed">
         <p className="text-xs text-slate-600 font-mono">Template - replace with your actual terms before launch.</p>
         <Section title="Services">
-          Nexbuild Studio provides web development, UI/UX design, and hardware/embedded engineering services
-          as agreed on a per-project basis after a quote is accepted.
+          Wellvell provides web development, product design, and systems and integration
+          services as agreed on a per-project basis after a quote is accepted.
         </Section>
         <Section title="Project Scope & Payment">
           Project scope, pricing, and timelines are confirmed in writing before work begins. Changes to scope
@@ -24,7 +24,7 @@ export default function TermsPage() {
         </Section>
         <Section title="Limitation of Liability">
           We aim for reliable, well-tested work, but are not liable for indirect or consequential damages
-          arising from the use of delivered software or hardware.
+          arising from the use of delivered software.
         </Section>
       </div>
     </div>
