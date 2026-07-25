@@ -10,6 +10,7 @@ const cookieParser = require('cookie-parser');
 const connectDB = require('./config/db');
 const bootstrapSuperAdmin = require('./config/bootstrapAdmin');
 const bootstrapEmailTemplates = require('./config/bootstrapEmailTemplates');
+const startKeepAlive = require('./services/keepAlive');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const { checkBlockedIP, detectSuspiciousInput } = require('./middleware/security');
@@ -131,6 +132,7 @@ const start = async () => {
   await connectDB();
   await bootstrapSuperAdmin();
   await bootstrapEmailTemplates();
+  startKeepAlive();
   app.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });
