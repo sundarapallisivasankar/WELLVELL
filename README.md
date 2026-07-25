@@ -6,39 +6,42 @@ Covers web development, product design, and systems/integration services out of 
 Built with **React + Vite + Tailwind CSS v4 + Framer Motion + GSAP** on the frontend and
 **Node.js + Express + MongoDB (Mongoose)** on the backend.
 
+This is **three separately deployed apps**: `backend/` (the API), `client/` (the public
+site), and `admin/` (the admin portal) - deliberately separate so no admin code, routes, or
+logic ever ships in the public site's JS bundle. See "Project structure" below.
+
 ---
 
 ## What's fully working vs. scaffolded
 
-Everything in the brief falls into one of two buckets. Being upfront about which is which
-will save you time:
-
 **Fully working today** (once you plug in a MongoDB URI):
-- Homepage: cinematic intro animation, hero, about, services, tech stack, featured
-  projects, process timeline, why-choose-us, testimonials carousel, team, pricing, FAQ, CTA
-- Full Projects page with category filtering
-- Multi-step "Request a Free Quote" form → saves to MongoDB
-- Contact form → saves to MongoDB
-- Dark/light theme toggle, fully responsive, scroll animations
-- Backend REST API for every collection (services, projects, testimonials, team, FAQs,
-  pricing, quotes, contact messages, blog posts) with validation and error handling
-- Demo mode: if the API isn't running, the site falls back to realistic sample content
-  automatically, so `npm run dev` in `client/` alone still looks complete
+- Homepage, full Projects/Services pages, Quote and Contact forms, dark/light theme,
+  everything database-driven (services, technologies, projects, testimonials, team, stats)
+  with shimmer loading states - see "Adding content" below
+- **Admin portal** (`admin/`, separate app - see "Getting started"): login, dashboard,
+  full add/edit/delete for services/technologies/projects/team (with photo upload)/
+  testimonials, a Quotes/Contact inbox with email reply, an editable **Email Templates**
+  page for the welcome/payment-details/thank-you lifecycle emails (plus custom templates),
+  live notifications, an Analytics section (visitor funnel/journey), a Security section
+  (injection/brute-force detection log, manual IP block/unblock), and super-admin
+  admin-management (create admins, grant read-only/full access, block/unblock)
+- Backend REST API for every collection, with validation, error handling, brute-force/
+  injection detection, per-admin permission checks, phone-number format validation, and
+  encrypted email-OTP verification on every public form submission (see "Phase 3" below)
+- **Cookie consent banner** on first visit (Accept All/Decline), gating analytics
+  page-view tracking on the visitor's choice — necessary/session cookies stay on either way
+  since the site can't take quote/contact submissions without them
+- Demo mode: if the API isn't running, the public site falls back to realistic sample
+  content automatically, so `npm run dev` in `client/` alone still looks complete
 
-**Scaffolded / architecture-ready, not fully built** (as the original brief itself
-specified as "future ready", since these need real third-party credentials or a much
-larger UI build to be genuinely useful):
+**Scaffolded / architecture-ready, not fully built**:
 - **Client Portal**: login/registration is real and hits the API, but the dashboard behind
-  it (project status, deliverables, invoices) is a designed placeholder — the `Invoice` and
-  `Notification` MongoDB models exist and are ready to be wired up
-- **Admin Dashboard**: no UI is built, but every resource has a full REST API
-  (`GET/POST/PUT/DELETE`) with JWT-protected admin-only write routes ready to be consumed
-  by an admin panel
-- **Blog**: full schema + API (`GET/POST` posts, comments) with no CMS/editor UI, per the
-  brief ("no need to implement complete CMS")
-- **Payments (Stripe/Razorpay), email sending, Cloudinary uploads, OAuth logins**: hooks
-  and schema fields exist (see `backend/services/emailService.js` and `.env.example`) but
-  need your actual API keys before they do anything
+  it (project status, deliverables, invoices) is a designed placeholder — the `Invoice`
+  model exists and is ready to be wired up
+- **Blog**: full schema + API (`GET/POST` posts, comments) with no CMS/editor UI
+- **Payments (Stripe/Razorpay), OAuth logins**: schema fields/env vars exist but need your
+  actual API keys/credentials before they do anything. Email (Brevo) and image uploads
+  (Cloudinary) are fully wired, just waiting on your API keys - see "Environment variables"
 
 ---
 
@@ -46,30 +49,45 @@ larger UI build to be genuinely useful):
 
 ```
 wellvell/
-├── backend/                 # Express + MongoDB API
-│   ├── config/               # DB connection, shared constants/enums
+├── backend/                 # Express + MongoDB API (serves both apps below)
+│   ├── config/               # DB connection, shared constants/enums, Cloudinary
 │   ├── controllers/           # Route handlers (factory.js = generic CRUD)
-│   ├── middleware/            # auth, error handling, validation
-│   ├── models/                 # Mongoose schemas (12 collections)
+│   ├── middleware/            # auth, security (injection/IP-block), upload, visitor cookie
+│   ├── models/                 # Mongoose schemas
 │   ├── routes/                  # Express routers
 │   ├── seed/                     # Sample data + seed script
-│   ├── services/                   # emailService.js (stubbed integration point)
+│   ├── services/                   # emailService.js (Brevo)
 │   └── server.js
-└── client/                  # React + Vite frontend
+├── client/                  # React + Vite — PUBLIC SITE ONLY, no admin code
+│   └── src/
+│       ├── animations/        # Shared Framer Motion variants
+│       ├── components/
+│       │   ├── intro/           # Cinematic first-load animation
+│       │   ├── layout/           # Navbar, Footer, floating buttons
+│       │   ├── sections/          # Hero, About, Services, ... (homepage sections)
+│       │   └── ui/                 # Reusable primitives (cards, buttons, forms, skeletons)
+│       ├── context/            # Theme (dark/light) context
+│       ├── data/                # Fallback/demo content
+│       ├── hooks/               # useFetchData, useCountUp
+│       ├── pages/               # Route-level pages
+│       ├── services/             # Axios API layer
+│       └── utils/                # Icon map, form option constants
+└── admin/                    # React + Vite — ADMIN PORTAL, a fully separate app/deploy
     └── src/
-        ├── animations/        # Shared Framer Motion variants
         ├── components/
-        │   ├── intro/           # Cinematic first-load animation
-        │   ├── layout/           # Navbar, Footer, floating buttons
-        │   ├── sections/          # Hero, About, Services, ... (homepage sections)
-        │   └── ui/                 # Reusable primitives (cards, buttons, forms)
-        ├── context/            # Theme (dark/light) context
-        ├── data/                # Fallback/demo content
-        ├── hooks/               # useFetchData, useCountUp
-        ├── pages/               # Route-level pages
-        ├── services/             # Axios API layer
-        └── utils/                # Icon map, form option constants
+        │   ├── admin/            # Layout, generic resource manager, lead inbox, modal
+        │   └── ui/                # Logo/FormField/Skeleton - copied from client/, not shared
+        ├── context/            # Theme context + AdminAuthContext (own login/session)
+        ├── pages/               # One page per admin section
+        ├── services/             # Same axios API layer + adminService.js
+        └── utils/
 ```
+
+`admin/` intentionally duplicates a handful of small files from `client/` (`Logo.jsx`,
+`FormField.jsx`, `Skeleton.jsx`, `ThemeContext.jsx`, `api.js`, `authService.js`,
+`contentService.js`, `formOptions.js`, `iconMap.js`, `index.css`) rather than sharing them
+via a monorepo package — not worth the build complexity for two small Vite apps, and it
+keeps the two frontends genuinely independent (the whole point of the split).
 
 ---
 
@@ -93,7 +111,7 @@ npm run dev      # starts the API on http://localhost:5000 (requires nodemon, in
 
 Confirm it's running: `curl http://localhost:5000/api/health`
 
-### 2. Frontend
+### 2. Public site (`client/`)
 
 ```bash
 cd client
@@ -106,50 +124,88 @@ The frontend works even before the backend is running — it falls back to demo 
 but connect the backend to see real database-driven data and to actually save quote/contact
 submissions.
 
+### 3. Admin portal (`admin/`)
+
+```bash
+cd admin
+npm install
+cp .env.example .env
+npm run dev      # starts on http://localhost:5174
+```
+
+Log in with the `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD` you set in `backend/.env` (that
+account is auto-created the first time the backend starts with no super-admin in the
+database yet). Change that password after your first login.
+
 ---
 
 ## Environment variables
 
 **`backend/.env`** — see `backend/.env.example` for the full list. The essentials:
 - `MONGO_URI` — your MongoDB Atlas connection string
-- `CLIENT_URL` — your frontend's URL (for CORS)
-- `JWT_SECRET` — any long random string (used by the client-portal/admin auth)
+- `CLIENT_URL` / `ADMIN_URL` — the public site's and admin portal's URLs (both needed for
+  CORS, since they're separate apps/origins)
+- `JWT_SECRET` — a long random string (already generated for you - treat it like a
+  password, don't reuse it elsewhere)
+- `OTP_SECRET` — a second long random string (also already generated), used to encrypt
+  the email-verification codes described in "Phase 3" below. Falls back to `JWT_SECRET`
+  if unset, but a dedicated secret is the safer default
+- `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD` — bootstraps the first admin-portal login
+- `BREVO_API_KEY` — get from your Brevo account (SMTP & API → API Keys) to enable quote/
+  contact emails; safely skipped/logged (not sent) until set
+- `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` — free
+  Cloudinary account, needed for team-photo/project-cover-image uploads from the admin
+  portal; uploads return a clear error until set, nothing else is affected
 
 **`client/.env`** — see `client/.env.example`:
-- `VITE_API_URL` — where the frontend should look for the API (defaults to
+- `VITE_API_URL` — where the public site should look for the API (defaults to
   `http://localhost:5000/api`)
 - `VITE_WHATSAPP_NUMBER` — used by the floating WhatsApp button
+
+**`admin/.env`** — see `admin/.env.example`:
+- `VITE_API_URL` — where the admin portal should look for the API (same backend as the
+  public site, defaults to `http://localhost:5000/api`)
 
 ---
 
 ## Deployment
 
+Three separate deployments, all pointing at the one `backend`:
+
 **Backend → Render**
 1. Push this repo to GitHub.
 2. In Render, create a new Web Service pointing at the `backend/` directory.
 3. Build command: `npm install`. Start command: `npm start`.
-4. Add the environment variables from `backend/.env.example` in Render's dashboard
-   (use your real MongoDB Atlas URI, a real `JWT_SECRET`, and set `CLIENT_URL` to your
-   deployed frontend's URL once you have it).
+4. Add the environment variables from `backend/.env.example` in Render's dashboard (real
+   MongoDB Atlas URI, real `JWT_SECRET`/`SUPER_ADMIN_*`/`BREVO_API_KEY`/Cloudinary keys, and
+   `CLIENT_URL`/`ADMIN_URL` once you have those - see below).
 
-**Frontend → Vercel**
+**Public site → Vercel**
 1. Import the repo in Vercel, set the root directory to `client/`.
 2. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
 3. Add `VITE_API_URL` pointing at your deployed Render backend
    (e.g. `https://your-api.onrender.com/api`).
 
-Once both are live, update `CLIENT_URL` in the Render backend to your Vercel domain so CORS
-allows requests from production.
+**Admin portal → Vercel (a second, separate project)**
+1. Import the repo again in Vercel as a *different* project, root directory `admin/` — do
+   **not** reuse the public site's project, the whole point is a separate deployment/origin.
+   Consider a private/unguessable subdomain (e.g. `portal.yoursite.com`) rather than
+   `admin.yoursite.com` for a little obscurity on top of the login wall.
+2. Same framework preset/build settings as the public site.
+3. Add `VITE_API_URL` pointing at the same Render backend.
+
+Once all three are live, set `CLIENT_URL` and `ADMIN_URL` in the Render backend to your two
+Vercel domains so CORS allows requests from both — requests from anywhere else are rejected.
 
 ---
 
 ## Adding content (no code changes needed)
 
-Services, projects, testimonials, team members, FAQs, and pricing plans all come from
-MongoDB. To add a new one, insert a document into the relevant collection — either via
-`backend/seed/data.js` (then re-run `npm run seed`) or by calling the authenticated
-`POST` endpoint once you've built an admin panel against the existing API. New sections
-show up automatically; nothing in the frontend is hardcoded against the current sample data.
+Services, technologies, projects, testimonials, and team members all come from MongoDB —
+the easiest way to manage them is the **admin portal** (`admin/`, see "Getting started").
+You can also insert directly into `backend/seed/data.js` (then re-run `npm run seed`) for
+bulk/initial content. Either way, new content shows up automatically; nothing in the
+frontend is hardcoded against the current sample data.
 
 Adding a brand-new **future service** (e.g. "AI & Machine Learning") is a single document
 insert into the `services` collection with `isComingSoon: true` — no frontend changes.
@@ -168,6 +224,103 @@ Both dark mode (default) and light mode are fully supported via a class-based th
 toggle in the navbar.
 
 ---
+
+## Phase 2 — Dynamic content + Admin Portal (spec)
+
+Everything below is the client's requirements for turning the current API-ready-but-static
+site into a fully dynamic, admin-managed site with a real admin portal. Recorded here
+verbatim-in-spirit so the scope doesn't drift across sessions. Build order: **backend APIs
+first (this list), then the admin portal UI on top of them.**
+
+**Status: fully built and verified end-to-end against the live production database**,
+including the admin portal UI. Two things still need your own credentials before they're
+live (both no-op safely until then — see "Still needed from you" below): **Brevo** (email
+sending) and **Cloudinary** (image uploads). Everything else works today.
+
+- [x] **1. Dynamic homepage stats** — `GET /api/stats`, wired into `About.jsx` with a
+      shimmer while loading.
+- [x] **2. Services fully dynamic** — admin portal → Services (add/edit/delete).
+- [x] **3. Technologies fully dynamic** — admin portal → Technologies; shimmer on both
+      Services and Technologies while loading.
+- [x] **4. Projects fully dynamic** — admin portal → Projects (add/edit/delete, cover image
+      upload); shimmer on the project grids.
+- [x] **5. Client testimonials/reviews manageable** — admin portal → Testimonials
+      (add/edit/delete, approve/feature toggles).
+- [x] **6. Team members manageable** — admin portal → Team (add/edit/delete, photo upload).
+- [x] **7. Quote + Contact UI** — the "services offered" chips on the Quote form already
+      loaded from the backend; now also show a shimmer while loading.
+- [x] **8. Analytics** — every public page view is tracked (`POST /api/analytics/track`);
+      admin portal → Analytics shows totals, top pages, and a per-visitor page-view journey.
+- [x] **9. Security alerting** — brute-force login lockout, SQL/NoSQL-injection and XSS
+      detection with auto IP-blocking, all visible (plus manual block/unblock) in admin
+      portal → Security.
+- [x] **10. Cookie-based visitor tracking** — the `wv_visitor_id` cookie backs #8.
+- [x] **11. Email notifications** — wired to **Brevo** (swapped from the earlier
+      nodemailer/SMTP scaffold, matching the pattern from your `glamup-rentals` project - a
+      direct `axios` call to Brevo's transactional email API). Needs `BREVO_API_KEY` in
+      `.env` to actually send (see below).
+- [x] **12. Build order** — backend first, then the admin portal — followed.
+- [x] **13. Visitor/lead management view** — admin portal → Analytics (visitors) and →
+      Quotes/Contact (leads), cross-linked by `visitorId`.
+- [x] **14. Two-tier admin roles** — admin portal → Admins (super-admin only): create
+      admins, toggle read-only/full access, block/unblock. New quote/contact submissions
+      raise a notification (bell icon, badge count); admin portal → Quotes/Contact lets you
+      reply to the client by email straight from the detail panel.
+
+### Still needed from you
+
+- **`BREVO_API_KEY`** (`backend/.env`) — get it from your Brevo account under SMTP & API →
+  API Keys. Until set, emails are safely skipped (logged, not sent).
+- **`CLOUDINARY_CLOUD_NAME`/`CLOUDINARY_API_KEY`/`CLOUDINARY_API_SECRET`** (`backend/.env`) —
+  free Cloudinary account. Until set, team-photo/project-cover-image uploads return a clear
+  error instead of a silent failure; everything else works without it.
+- **The bootstrapped super-admin password** — `SUPER_ADMIN_EMAIL`/`SUPER_ADMIN_PASSWORD` in
+  `.env` created the first login; change that password after your first sign-in at
+  `/admin/login`.
+
+## Phase 3 — Cookie consent, verified lead capture, and the full request→reply flow
+
+Everything below was tested end-to-end against the live production database and real
+Brevo email delivery (verified via Brevo's own event log, not just "the API call
+returned 200") — not just claimed working.
+
+- [x] **1. Cookie consent banner** — `client/src/components/layout/CookieConsent.jsx`,
+      shown once per browser (`localStorage`) on first visit with **Accept All**/**Decline**.
+      Necessary/session cookies (the anonymous `wv_visitor_id` used for lead attribution)
+      stay on regardless — only the analytics page-view tracking call
+      (`POST /api/analytics/track`) is gated on the visitor's choice, checked in
+      `client/src/App.jsx` via `hasAnalyticsConsent()`.
+- [x] **2. Email OTP verification on Quote + Contact forms** — before either form can be
+      submitted, the visitor must verify the email address they typed:
+      - `POST /api/otp/send` generates a 6-digit code and a **stateless, encrypted token**
+        (AES-256-GCM, keyed by `OTP_SECRET`) packing `{email, otp, expiresAt}` — nothing is
+        written to the database, so there's no OTP table to clean up. The code is emailed
+        (via the same branded template shell as the lifecycle emails); the token comes back
+        in the API response and is held in the form's state.
+      - `POST /api/otp/verify` decrypts the token and checks the code, email, and 15-minute
+        expiry all match — tamper-evident, so a forged/edited token is rejected outright.
+      - The same check runs again **server-side** when the Quote/Contact request is finally
+        submitted (`emailVerificationToken`/`emailVerificationOtp` fields), so verification
+        can't be bypassed by calling the API directly and skipping the frontend widget.
+      - Rate-limited (5 requests / 10 min per IP) since every send is a real email.
+      - Reusable frontend widget: `client/src/components/ui/EmailOtpVerifier.jsx`.
+- [x] **3. Phone number validation** — a shared regex (`backend/config/constants.js` →
+      `PHONE_REGEX`, `^\+?\d{7,15}$` after stripping spaces/dashes/parens) is enforced in
+      the Mongoose models, the Express-validator route chains, and both frontend forms.
+      Required on the Quote form, optional-but-validated-if-present on Contact.
+- [x] **4. Full request → reply flow, tested live**: visitor verifies email → submits Quote
+      or Contact → the **welcome** lifecycle email (admin-editable, see Email Templates in
+      the admin portal) is sent to the visitor → a notification appears in the admin
+      portal's bell icon → a "New quote/contact request" email lands in the admin inbox
+      (`EMAIL_FROM`, e.g. `wellvell.tech@gmail.com`) → an admin opens the lead in
+      Quotes/Contact and replies by email straight from the detail panel, which flips the
+      lead's status and is emailed to the client. All five steps confirmed via Brevo's
+      event log (`requests` → `delivered` → `opened`) against real inboxes, not simulated.
+
+### Still needed from you (Phase 3)
+
+Nothing — `OTP_SECRET` is already generated in `backend/.env` alongside `JWT_SECRET`, and
+everything else in this phase reuses credentials (`BREVO_API_KEY`) already covered above.
 
 ## A note on scope
 

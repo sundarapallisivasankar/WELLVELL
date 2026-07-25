@@ -7,13 +7,13 @@ const {
   updatePricingPlan,
   deletePricingPlan,
 } = require('../controllers/pricingController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorizeAdmin, attachUserIfPresent } = require('../middleware/auth');
 
-router.route('/').get(getPricingPlans).post(protect, authorize('admin'), createPricingPlan);
+router.route('/').get(attachUserIfPresent, getPricingPlans).post(protect, authorizeAdmin('write'), createPricingPlan);
 router
   .route('/:id')
   .get(getPricingPlan)
-  .put(protect, authorize('admin'), updatePricingPlan)
-  .delete(protect, authorize('admin'), deletePricingPlan);
+  .put(protect, authorizeAdmin('write'), updatePricingPlan)
+  .delete(protect, authorizeAdmin('write'), deletePricingPlan);
 
 module.exports = router;

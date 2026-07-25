@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom';
 import { FiCheck, FiChevronRight, FiChevronLeft, FiSend, FiCheckCircle } from 'react-icons/fi';
 import SectionHeading from '@/components/ui/SectionHeading';
 import FormField, { inputClass } from '@/components/ui/FormField';
+import { Skeleton } from '@/components/ui/Skeleton';
+import EmailOtpVerifier from '@/components/ui/EmailOtpVerifier';
+import Seo from '@/components/seo/Seo';
 import { fadeUp } from '@/animations/variants';
 import { submitQuoteRequest } from '@/services/contentService';
 import { getServices } from '@/services/contentService';
@@ -13,6 +16,7 @@ import { PROJECT_TYPES, BUDGET_RANGES, TIMELINES } from '@/utils/formOptions';
 
 const STEP_LABELS = ['Contact', 'Project', 'Budget', 'Review'];
 const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
+const PHONE_RE = /^\+?\d{7,15}$/;
 
 const initialForm = {
   fullName: '',
@@ -30,12 +34,13 @@ const initialForm = {
 };
 
 export default function QuotePage() {
-  const { data: services } = useFetchData(getServices, fallbackServices);
+  const { data: services, loading: servicesLoading } = useFetchData(getServices, fallbackServices);
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | submitting | success | error
   const [serverError, setServerError] = useState('');
+  const [emailVerification, setEmailVerification] = useState({ verified: false, otp: '', token: '' });
 
   const update = (field, value) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -57,7 +62,9 @@ export default function QuotePage() {
     if (s === 0) {
       if (!form.fullName.trim()) next.fullName = 'Full name is required';
       if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid email address';
+      else if (!emailVerification.verified) next.email = 'Please verify your email to continue';
       if (!form.phone.trim()) next.phone = 'Phone number is required';
+      else if (!PHONE_RE.test(form.phone.replace(/[\s()-]/g, ''))) next.phone = 'Enter a valid phone number';
     }
     if (s === 1) {
       if (!form.projectType) next.projectType = 'Choose the closest project type';
@@ -93,6 +100,8 @@ export default function QuotePage() {
       timeline: form.timeline || undefined,
       referenceWebsite: form.referenceWebsite.trim() || undefined,
       additionalNotes: form.additionalNotes.trim() || undefined,
+      emailVerificationToken: emailVerification.token,
+      emailVerificationOtp: emailVerification.otp,
     };
 
     try {
@@ -117,7 +126,7 @@ export default function QuotePage() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.15, type: 'spring', stiffness: 200, damping: 14 }}
-            className="h-16 w-16 rounded-full bg-gradient-to-br from-circuit-500 to-trace-400 flex items-center justify-center mb-6"
+            className="h-16 w-16 rounded-full bg-signal-600 flex items-center justify-center mb-6"
           >
             <FiCheckCircle size={30} className="text-white" />
           </motion.div>
@@ -134,6 +143,11 @@ export default function QuotePage() {
 
   return (
     <div className="pt-32 pb-24 section-pad">
+      <Seo
+        title="Get a Free Quote"
+        description="Tell us about your project and get a free, no-obligation quote from Wellvell within 1-2 business days."
+        path="/quote"
+      />
       <SectionHeading
         eyebrow="Free Quote"
         title="Tell us about your project"
@@ -151,7 +165,7 @@ export default function QuotePage() {
                     i < step
                       ? 'bg-trace-400/20 border-trace-400 text-trace-300'
                       : i === step
-                      ? 'bg-gradient-to-br from-circuit-500 to-signal-500 border-transparent text-white'
+                      ? 'bg-signal-600 border-transparent text-white'
                       : 'border-white/15 text-slate-500'
                   }`}
                 >
@@ -185,6 +199,7 @@ export default function QuotePage() {
                   </FormField>
                   <FormField label="Email" required error={errors.email}>
                     <input type="email" className={inputClass} value={form.email} onChange={(e) => update('email', e.target.value)} placeholder="jane@company.com" />
+                    <EmailOtpVerifier email={form.email} onVerifiedChange={setEmailVerification} />
                   </FormField>
                   <FormField label="Phone" required error={errors.phone}>
                     <input className={inputClass} value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="+91 98765 43210" />
@@ -218,7 +233,11 @@ export default function QuotePage() {
 
                   <FormField label="Services Needed" hint="Select any that apply">
                     <div className="flex flex-wrap gap-2">
-                      {services.map((service) => (
+                      {servicesLoading &&
+                        Array.from({ length: 6 }).map((_, i) => (
+                          <Skeleton key={i} className="h-8 w-24 rounded-full" />
+                        ))}
+                      {!servicesLoading && services.map((service) => (
                         <button
                           type="button"
                           key={service._id}

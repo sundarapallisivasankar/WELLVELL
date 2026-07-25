@@ -1,84 +1,95 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiChevronLeft, FiChevronRight, FiStar } from 'react-icons/fi';
+import { FiStar } from 'react-icons/fi';
 import SectionHeading from '@/components/ui/SectionHeading';
+import GlassCard from '@/components/ui/GlassCard';
+import { CardSkeleton } from '@/components/ui/Skeleton';
 import { useFetchData } from '@/hooks/useFetchData';
 import { getTestimonials } from '@/services/contentService';
 import { fallbackTestimonials } from '@/data/fallbackData';
 
-export default function Testimonials() {
-  const { data: testimonials } = useFetchData(getTestimonials, fallbackTestimonials);
-  const [index, setIndex] = useState(0);
+// Each column auto-scrolls at its own speed, offset from the others,
+// so the three columns drift past each other rather than moving in
+// lockstep - closer to a brick wall than a synced carousel.
+const COLUMN_DURATIONS = [34, 42, 38];
 
-  useEffect(() => {
-    if (testimonials.length <= 1) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % testimonials.length), 6000);
-    return () => clearInterval(timer);
-  }, [testimonials.length]);
+function TestimonialCard({ testimonial }) {
+  return (
+    <GlassCard as="div" interactive={false} hoverTrace={false} className="p-6">
+      <div className="flex gap-1 mb-4">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <FiStar key={i} size={13} className={i < testimonial.rating ? 'text-trace-400 fill-trace-400' : 'text-slate-700'} />
+        ))}
+      </div>
+      <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-display">
+        &ldquo;{testimonial.review}&rdquo;
+      </p>
+      <div className="mt-5 flex items-center gap-3">
+        <div className="h-9 w-9 flex-shrink-0 rounded-full bg-signal-600 flex items-center justify-center font-mono text-xs text-white font-semibold">
+          {testimonial.clientName.charAt(0)}
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-slate-100">{testimonial.clientName}</p>
+          <p className="text-xs text-slate-500">
+            {testimonial.role}{testimonial.company ? `, ${testimonial.company}` : ''}
+          </p>
+        </div>
+      </div>
+    </GlassCard>
+  );
+}
 
-  if (testimonials.length === 0) return null;
-  const current = testimonials[index % testimonials.length];
-
-  const go = (dir) => setIndex((i) => (i + dir + testimonials.length) % testimonials.length);
+function TestimonialColumn({ items, duration }) {
+  // Doubled so the track can loop seamlessly: animating from 0% to
+  // -50% (the height of one copy) snaps back to an identical frame.
+  const doubled = [...items, ...items];
 
   return (
-    <section id="testimonials" className="section-pad py-24 lg:py-32">
+    <div className="testimonial-column relative h-[560px] overflow-hidden">
+      <div
+        className="testimonial-track flex flex-col gap-5"
+        style={{ animationDuration: `${duration}s` }}
+      >
+        {doubled.map((t, i) => (
+          <TestimonialCard key={`${t._id}-${i}`} testimonial={t} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function Testimonials() {
+  const { data: testimonials, loading } = useFetchData(getTestimonials, fallbackTestimonials);
+  if (!loading && testimonials.length === 0) return null;
+
+  // Rotate the same set into three differently-ordered columns so
+  // each one feels distinct rather than repeating in sync.
+  const columns = loading
+    ? []
+    : [0, 1, 2].map((offset) => {
+        const rotated = [...testimonials.slice(offset), ...testimonials.slice(0, offset)];
+        return rotated.length >= 3 ? rotated : [...rotated, ...rotated];
+      });
+
+  return (
+    <section id="testimonials" className="section-pad py-24 lg:py-32 overflow-hidden">
       <SectionHeading eyebrow="Client Words" title="What clients say after we ship" />
 
-      <div className="relative max-w-2xl mx-auto mt-14">
-        <div className="glass-card p-8 sm:p-10 min-h-[240px] flex flex-col justify-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current._id}
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-            >
-              <div className="flex gap-1 mb-5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <FiStar key={i} size={14} className={i < current.rating ? 'text-trace-400 fill-trace-400' : 'text-slate-700'} />
-                ))}
-              </div>
-              <p className="text-lg sm:text-xl text-slate-200 leading-relaxed font-display">
-                &ldquo;{current.review}&rdquo;
-              </p>
-              <div className="mt-6 flex items-center gap-3">
-                <div className="h-11 w-11 rounded-full bg-gradient-to-br from-circuit-500 to-signal-500 flex items-center justify-center font-mono text-sm text-white font-semibold">
-                  {current.clientName.charAt(0)}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-100">{current.clientName}</p>
-                  <p className="text-xs text-slate-500">
-                    {current.role}{current.company ? `, ${current.company}` : ''}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+      {loading ? (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-14 max-w-5xl mx-auto">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <CardSkeleton key={i} />
+          ))}
         </div>
-
-        {testimonials.length > 1 && (
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <button onClick={() => go(-1)} aria-label="Previous testimonial" className="h-9 w-9 rounded-full border border-white/10 flex items-center justify-center text-slate-400 hover:text-trace-300 hover:border-trace-400/40 transition-colors">
-              <FiChevronLeft size={16} />
-            </button>
-            <div className="flex gap-1.5">
-              {testimonials.map((t, i) => (
-                <button
-                  key={t._id}
-                  onClick={() => setIndex(i)}
-                  aria-label={`Go to testimonial ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-trace-400' : 'w-1.5 bg-white/15'}`}
-                />
-              ))}
-            </div>
-            <button onClick={() => go(1)} aria-label="Next testimonial" className="h-9 w-9 rounded-full border border-white/10 flex items-center justify-center text-slate-400 hover:text-trace-300 hover:border-trace-400/40 transition-colors">
-              <FiChevronRight size={16} />
-            </button>
-          </div>
-        )}
-      </div>
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-14 max-w-5xl mx-auto">
+          {columns.map((items, i) => (
+            <TestimonialColumn
+              key={i}
+              items={items}
+              duration={COLUMN_DURATIONS[i % COLUMN_DURATIONS.length]}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

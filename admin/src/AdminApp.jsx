@@ -1,0 +1,59 @@
+import { Routes, Route } from 'react-router-dom';
+import AdminProtectedRoute from '@/components/admin/AdminProtectedRoute';
+import AdminLayout from '@/components/admin/AdminLayout';
+import AdminLoginPage from '@/pages/AdminLoginPage';
+import AdminDashboardPage from '@/pages/AdminDashboardPage';
+import AdminServicesPage from '@/pages/AdminServicesPage';
+import AdminTechnologiesPage from '@/pages/AdminTechnologiesPage';
+import AdminProjectsPage from '@/pages/AdminProjectsPage';
+import AdminTeamPage from '@/pages/AdminTeamPage';
+import AdminTestimonialsPage from '@/pages/AdminTestimonialsPage';
+import AdminQuotesPage from '@/pages/AdminQuotesPage';
+import AdminContactPage from '@/pages/AdminContactPage';
+import AdminNotificationsPage from '@/pages/AdminNotificationsPage';
+import AdminEmailTemplatesPage from '@/pages/AdminEmailTemplatesPage';
+import AdminAnalyticsPage from '@/pages/AdminAnalyticsPage';
+import AdminSecurityPage from '@/pages/AdminSecurityPage';
+import AdminsManagementPage from '@/pages/AdminsManagementPage';
+
+// This IS the whole app now - no /admin prefix needed (that only made
+// sense when this was mounted inside the public site's router).
+// AdminAuthProvider/ThemeProvider are hoisted to main.jsx.
+export default function AdminApp() {
+  return (
+    <Routes>
+      <Route path="/login" element={<AdminLoginPage />} />
+      <Route
+        path="/*"
+        element={
+          <AdminProtectedRoute>
+            <AdminLayout>
+              <Routes>
+                <Route path="/" element={<AdminDashboardPage />} />
+                <Route path="/services" element={<AdminServicesPage />} />
+                <Route path="/technologies" element={<AdminTechnologiesPage />} />
+                <Route path="/projects" element={<AdminProjectsPage />} />
+                <Route path="/team" element={<AdminTeamPage />} />
+                <Route path="/testimonials" element={<AdminTestimonialsPage />} />
+                <Route path="/quotes" element={<AdminQuotesPage />} />
+                <Route path="/contact" element={<AdminContactPage />} />
+                <Route path="/email-templates" element={<AdminEmailTemplatesPage />} />
+                <Route path="/notifications" element={<AdminNotificationsPage />} />
+                <Route path="/analytics" element={<AdminAnalyticsPage />} />
+                <Route path="/security" element={<AdminSecurityPage />} />
+                <Route
+                  path="/admins"
+                  element={
+                    <AdminProtectedRoute requireSuperAdmin>
+                      <AdminsManagementPage />
+                    </AdminProtectedRoute>
+                  }
+                />
+              </Routes>
+            </AdminLayout>
+          </AdminProtectedRoute>
+        }
+      />
+    </Routes>
+  );
+}

@@ -7,13 +7,17 @@ const {
   updateProject,
   deleteProject,
 } = require('../controllers/projectController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorizeAdmin, attachUserIfPresent } = require('../middleware/auth');
+const { uploadImage } = require('../middleware/upload');
 
-router.route('/').get(getProjects).post(protect, authorize('admin'), createProject);
+router
+  .route('/')
+  .get(attachUserIfPresent, getProjects)
+  .post(protect, authorizeAdmin('write'), ...uploadImage('coverImage', 'coverImage', 'wellvell/projects'), createProject);
 router
   .route('/:id')
   .get(getProject)
-  .put(protect, authorize('admin'), updateProject)
-  .delete(protect, authorize('admin'), deleteProject);
+  .put(protect, authorizeAdmin('write'), ...uploadImage('coverImage', 'coverImage', 'wellvell/projects'), updateProject)
+  .delete(protect, authorizeAdmin('write'), deleteProject);
 
 module.exports = router;

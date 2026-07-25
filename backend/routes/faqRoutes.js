@@ -7,13 +7,13 @@ const {
   updateFAQ,
   deleteFAQ,
 } = require('../controllers/faqController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorizeAdmin, attachUserIfPresent } = require('../middleware/auth');
 
-router.route('/').get(getFAQs).post(protect, authorize('admin'), createFAQ);
+router.route('/').get(attachUserIfPresent, getFAQs).post(protect, authorizeAdmin('write'), createFAQ);
 router
   .route('/:id')
   .get(getFAQ)
-  .put(protect, authorize('admin'), updateFAQ)
-  .delete(protect, authorize('admin'), deleteFAQ);
+  .put(protect, authorizeAdmin('write'), updateFAQ)
+  .delete(protect, authorizeAdmin('write'), deleteFAQ);
 
 module.exports = router;

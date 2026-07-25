@@ -20,7 +20,14 @@ const userSchema = new mongoose.Schema(
     company: { type: String, trim: true },
     phone: { type: String, trim: true },
     avatarUrl: { type: String },
+    // Blocking an admin (super-admin action) just flips this to false -
+    // login already rejects inactive accounts. Meaningless for 'client'.
     isActive: { type: Boolean, default: true },
+    // Only meaningful for role: 'admin'. super-admin always has full
+    // access regardless of this flag; client ignores it entirely.
+    permissions: {
+      canWrite: { type: Boolean, default: true },
+    },
     // Links a client user back to the projects being built for them.
     linkedProjects: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Project' }],
   },

@@ -12,5 +12,12 @@ export const getTestimonials = (params) => api.get('/testimonials', { params });
 export const getTeamMembers = () => api.get('/team');
 export const getFAQs = () => api.get('/faqs');
 export const getPricingPlans = () => api.get('/pricing');
+export const getTechnologies = (params) => api.get('/technologies', { params });
+export const getStats = () => api.get('/stats');
+export const getSiteSettings = () => api.get('/settings');
 export const submitQuoteRequest = (payload) => api.post('/quotes', payload);
 export const submitContactRequest = (payload) => api.post('/contact', payload);
+
+// --- Email OTP verification (Quote/Contact forms) ---
+export const requestEmailOtp = (email) => api.post('/otp/send', { email });
+export const verifyEmailOtp = ({ email, otp, token }) => api.post('/otp/verify', { email, otp, token });

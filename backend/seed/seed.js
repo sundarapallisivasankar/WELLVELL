@@ -10,8 +10,9 @@ const Testimonial = require('../models/Testimonial');
 const TeamMember = require('../models/TeamMember');
 const FAQ = require('../models/FAQ');
 const PricingPlan = require('../models/PricingPlan');
+const Technology = require('../models/Technology');
 
-const { services, teamMembers, projects, testimonials, faqs, pricingPlans } = require('./data');
+const { services, teamMembers, projects, testimonials, faqs, pricingPlans, technologies } = require('./data');
 
 const run = async () => {
   await connectDB();
@@ -27,6 +28,7 @@ const run = async () => {
         TeamMember.deleteMany(),
         FAQ.deleteMany(),
         PricingPlan.deleteMany(),
+        Technology.deleteMany(),
       ]);
       console.log('All seeded collections cleared.');
     } else {
@@ -37,6 +39,7 @@ const run = async () => {
         TeamMember.deleteMany(),
         FAQ.deleteMany(),
         PricingPlan.deleteMany(),
+        Technology.deleteMany(),
       ]);
 
       await Service.insertMany(services);
@@ -52,6 +55,7 @@ const run = async () => {
 
       await FAQ.insertMany(faqs);
       await PricingPlan.insertMany(pricingPlans);
+      await Technology.insertMany(technologies);
 
       console.log('Database seeded successfully:');
       console.log(`  Services: ${services.length}`);
@@ -60,6 +64,7 @@ const run = async () => {
       console.log(`  Testimonials: ${testimonials.length}`);
       console.log(`  FAQs: ${faqs.length}`);
       console.log(`  Pricing plans: ${pricingPlans.length}`);
+      console.log(`  Technologies: ${technologies.length}`);
     }
 
     process.exit(0);

@@ -7,13 +7,13 @@ const {
   updateTestimonial,
   deleteTestimonial,
 } = require('../controllers/testimonialController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorizeAdmin, attachUserIfPresent } = require('../middleware/auth');
 
-router.route('/').get(getTestimonials).post(protect, authorize('admin'), createTestimonial);
+router.route('/').get(attachUserIfPresent, getTestimonials).post(protect, authorizeAdmin('write'), createTestimonial);
 router
   .route('/:id')
   .get(getTestimonial)
-  .put(protect, authorize('admin'), updateTestimonial)
-  .delete(protect, authorize('admin'), deleteTestimonial);
+  .put(protect, authorizeAdmin('write'), updateTestimonial)
+  .delete(protect, authorizeAdmin('write'), deleteTestimonial);
 
 module.exports = router;

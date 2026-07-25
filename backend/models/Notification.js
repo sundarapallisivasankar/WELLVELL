@@ -1,15 +1,17 @@
 const mongoose = require('mongoose');
 
-// Powers the future client-portal notification bell and, longer term,
-// admin alerts. Kept generic so any part of the app can create one.
+// Powers the client-portal notification bell and the admin portal's
+// "new lead" alerts. recipient is nullable - null means broadcast to
+// every admin (used for new-quote/new-contact/security-alert), a set
+// ObjectId means it's for one specific user (e.g. client-portal updates).
 const notificationSchema = new mongoose.Schema(
   {
-    recipient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    recipient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     title: { type: String, required: true },
     message: { type: String },
     type: {
       type: String,
-      enum: ['project-update', 'invoice', 'message', 'system'],
+      enum: ['project-update', 'invoice', 'message', 'system', 'new-quote', 'new-contact', 'security-alert'],
       default: 'system',
     },
     link: { type: String },

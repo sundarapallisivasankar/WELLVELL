@@ -1,7 +1,14 @@
 // Centralized error handler. Any thrown error (including Mongoose
 // validation/cast errors) ends up here with a consistent JSON shape.
 const errorHandler = (err, req, res, next) => {
-  let statusCode = err.statusCode && err.statusCode !== 200 ? err.statusCode : 500;
+  // Controllers throughout this codebase signal the intended status by
+  // setting res.statusCode directly before throwing (e.g.
+  // `res.statusCode = 404; throw new Error('Not found')`), not by
+  // attaching .statusCode to the Error itself - so that has to be
+  // checked first. res.statusCode defaults to 200, so anything still
+  // sitting at 200 here means nothing set it and this is a genuine
+  // unexpected error.
+  let statusCode = err.statusCode && err.statusCode !== 200 ? err.statusCode : res.statusCode !== 200 ? res.statusCode : 500;
   let message = err.message || 'Internal Server Error';
 
   // Mongoose bad ObjectId

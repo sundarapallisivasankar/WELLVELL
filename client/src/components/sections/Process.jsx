@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import SectionHeading from '@/components/ui/SectionHeading';
-import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 
 const STEPS = [
   { title: 'Discovery', body: 'A short call to understand the problem, the users, and what success looks like.' },
@@ -13,7 +13,20 @@ const STEPS = [
   { title: 'Support', body: 'A post-launch support window, plus optional ongoing maintenance.' },
 ];
 
+/**
+ * Each step reveals on its own as it's scrolled to (not all at once via
+ * a fast parent stagger), and a vertical line draws itself alongside -
+ * tied to how far through the section the user has actually scrolled,
+ * so the pacing matches their scroll speed instead of a fixed timer.
+ */
 export default function Process() {
+  const listRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ['start 0.75', 'end 0.4'],
+  });
+  const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
   return (
     <section id="process" className="section-pad py-24 lg:py-32">
       <SectionHeading
@@ -22,16 +35,21 @@ export default function Process() {
         description="The same sequence for a landing page and a full platform build — it's what keeps timelines honest."
       />
 
-      <motion.ol
-        className="mt-16 max-w-3xl mx-auto relative"
-        variants={staggerContainer(0.1)}
-        initial="hidden"
-        whileInView="show"
-        viewport={viewportOnce}
-      >
-        <div className="absolute left-[19px] top-2 bottom-2 w-px bg-gradient-to-b from-circuit-500/60 via-signal-500/40 to-trace-400/60" />
+      <ol ref={listRef} className="mt-16 max-w-3xl mx-auto relative">
+        <div className="absolute left-[19px] top-2 bottom-2 w-px bg-white/10" />
+        <motion.div
+          className="absolute left-[19px] top-2 bottom-2 w-px bg-trace-400 origin-top"
+          style={{ scaleY: lineScale }}
+        />
         {STEPS.map((step, i) => (
-          <motion.li key={step.title} variants={fadeUp} className="relative flex gap-6 pb-10 last:pb-0">
+          <motion.li
+            key={step.title}
+            className="relative flex gap-6 pb-12 last:pb-0"
+            initial={{ opacity: 0, y: 36 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-120px 0px -120px 0px' }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: (i % 2) * 0.08 }}
+          >
             <div className="relative z-10 flex-shrink-0 h-10 w-10 rounded-full bg-void-900 border border-white/15 flex items-center justify-center font-mono text-xs text-trace-300">
               {String(i + 1).padStart(2, '0')}
             </div>
@@ -41,7 +59,7 @@ export default function Process() {
             </div>
           </motion.li>
         ))}
-      </motion.ol>
+      </ol>
     </section>
   );
 }

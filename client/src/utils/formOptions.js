@@ -24,3 +24,17 @@ export const BUDGET_RANGES = [
 ];
 
 export const TIMELINES = ['Less than 2 weeks', '2-4 weeks', '1-2 months', '2+ months', 'Flexible'];
+
+// Used by the admin portal's Services/Projects forms.
+export const SERVICE_CATEGORIES = [
+  'Web Development',
+  'Design',
+  'Systems & Integration',
+  'Cloud & DevOps',
+  'Consulting',
+];
+
+export const PROJECT_CATEGORIES = ['Web', 'Systems', 'Automation', 'Data', 'AI'];
+
+export const QUOTE_STATUS = ['new', 'contacted', 'in-discussion', 'converted', 'closed'];
+export const CONTACT_STATUS = ['new', 'read', 'responded', 'archived'];

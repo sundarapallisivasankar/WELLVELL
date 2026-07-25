@@ -394,4 +394,13 @@ const pricingPlans = [
   },
 ];
 
-module.exports = { services, teamMembers, projects, testimonials, faqs, pricingPlans };
+// Mirrors the list that used to be hardcoded in
+// client/src/components/sections/TechStack.jsx before it was wired up
+// to GET /api/technologies.
+const technologies = [
+  'React', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Python', 'TypeScript',
+  'Git', 'GitHub', 'Docker', 'AWS', 'Redis', 'GraphQL', 'Stripe',
+  'HTML5', 'CSS3', 'Tailwind CSS', 'REST APIs', 'Figma', 'Kubernetes',
+].map((name, i) => ({ name, order: i }));
+
+module.exports = { services, teamMembers, projects, testimonials, faqs, pricingPlans, technologies };

@@ -4,6 +4,7 @@ const {
   BUDGET_RANGES,
   TIMELINES,
   QUOTE_STATUS,
+  PHONE_REGEX,
 } = require('../config/constants');
 
 // Populated by the multi-step "Request a Free Quote" form.
@@ -17,7 +18,15 @@ const quoteRequestSchema = new mongoose.Schema(
       trim: true,
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],
     },
-    phone: { type: String, required: true },
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
+      // Stripped of spaces/dashes/parens before validation so
+      // "+91 98765 43210" and "9876543210" both pass the same check.
+      set: (v) => (v ? v.replace(/[\s()-]/g, '') : v),
+      match: [PHONE_REGEX, 'Please provide a valid phone number'],
+    },
     organization: { type: String },
     projectType: { type: String, enum: PROJECT_TYPES, required: true },
     serviceRequired: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }],
@@ -36,6 +45,30 @@ const quoteRequestSchema = new mongoose.Schema(
     additionalNotes: { type: String },
     status: { type: String, enum: QUOTE_STATUS, default: 'new' },
     isRead: { type: Boolean, default: false },
+    // Links this lead back to its analytics journey (see Visitor.js) and
+    // records where the request actually came from for the security log.
+    visitorId: { type: String },
+    ipAddress: { type: String },
+    userAgent: { type: String },
+    // Admin replies sent from the admin portal - emailed to the client
+    // and kept here as a record, not just fired off and forgotten.
+    replies: [
+      {
+        message: { type: String, required: true },
+        sentBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        sentAt: { type: Date, default: Date.now },
+      },
+    ],
+    // Record of lifecycle template emails sent to this lead (welcome /
+    // payment_details / thank_you) - separate from replies[] since these
+    // are templated, not free-form messages.
+    templateEmailsSent: [
+      {
+        templateKey: { type: String },
+        sentBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        sentAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

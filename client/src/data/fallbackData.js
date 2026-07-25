@@ -62,9 +62,19 @@ export const fallbackPricing = [
   { _id: 'pr4', name: 'Enterprise', tagline: 'For larger, multi-system projects', isCustomPricing: true, billingNote: 'custom quote', features: ['Multi-platform integration builds', 'Dedicated project manager', 'Custom integrations', 'SLA-backed support'], ctaLabel: 'Contact Us' },
 ];
 
-export const stats = [
-  { label: 'Projects Completed', value: 28, suffix: '+' },
-  { label: 'Satisfied Clients', value: 20, suffix: '+' },
-  { label: 'Technologies Used', value: 15, suffix: '+' },
-  { label: 'Support Availability', value: 24, suffix: '/7' },
-];
+// Shape matches GET /api/stats exactly, so About.jsx can pass this
+// straight to useFetchData(getStats, fallbackStats) as the fallback.
+export const fallbackStats = {
+  projectsCount: 28,
+  clientsCount: 20,
+  technologiesCount: 15,
+};
+
+// Mirrors the list that used to be hardcoded in TechStack.jsx before
+// it was wired up to GET /api/technologies - same shape as the API
+// ({ name }) so useFetchData needs no special-casing.
+export const fallbackTechnologies = [
+  'React', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Python', 'TypeScript',
+  'Git', 'GitHub', 'Docker', 'AWS', 'Redis', 'GraphQL', 'Stripe',
+  'HTML5', 'CSS3', 'Tailwind CSS', 'REST APIs', 'Figma', 'Kubernetes',
+].map((name) => ({ name }));

@@ -7,13 +7,22 @@ import Process from '@/components/sections/Process';
 import WhyChooseUs from '@/components/sections/WhyChooseUs';
 import Testimonials from '@/components/sections/Testimonials';
 import Team from '@/components/sections/Team';
-import Pricing from '@/components/sections/Pricing';
 import FAQ from '@/components/sections/FAQ';
 import CTASection from '@/components/sections/CTASection';
+import Seo from '@/components/seo/Seo';
+import { useFetchData } from '@/hooks/useFetchData';
+import { getSiteSettings } from '@/services/contentService';
 
 export default function Home() {
+  const { data: settings } = useFetchData(getSiteSettings, { teamSectionEnabled: true });
+
   return (
     <>
+      <Seo
+        title={null}
+        description="Wellvell designs and builds custom web apps, e-commerce platforms, dashboards, and business systems for startups, small businesses, and student projects. Get a free quote."
+        path="/"
+      />
       <Hero />
       <About />
       <Services />
@@ -22,8 +31,7 @@ export default function Home() {
       <Process />
       <WhyChooseUs />
       <Testimonials />
-      <Team />
-      <Pricing />
+      {settings.teamSectionEnabled !== false && <Team />}
       <FAQ />
       <CTASection />
     </>

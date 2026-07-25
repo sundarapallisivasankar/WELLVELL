@@ -1,51 +1,16 @@
-import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi';
 import FlowBackground from '@/components/ui/FlowBackground';
 import { fadeUp, staggerContainer } from '@/animations/variants';
 
 export default function Hero() {
-  const sectionRef = useRef(null);
-  const blobA = useRef(null);
-  const blobB = useRef(null);
-
-  // GSAP-driven mouse parallax on the two ambient glow blobs - a subtle,
-  // continuous interpolation GSAP handles more smoothly than manual
-  // mousemove state updates would.
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const moveA = gsap.quickTo(blobA.current, 'x', { duration: 1.1, ease: 'power3.out' });
-    const moveAY = gsap.quickTo(blobA.current, 'y', { duration: 1.1, ease: 'power3.out' });
-    const moveB = gsap.quickTo(blobB.current, 'x', { duration: 1.4, ease: 'power3.out' });
-    const moveBY = gsap.quickTo(blobB.current, 'y', { duration: 1.4, ease: 'power3.out' });
-
-    const onMove = (e) => {
-      const { innerWidth, innerHeight } = window;
-      const relX = (e.clientX / innerWidth - 0.5) * 2;
-      const relY = (e.clientY / innerHeight - 0.5) * 2;
-      moveA(relX * 26);
-      moveAY(relY * 26);
-      moveB(relX * -18);
-      moveBY(relY * -18);
-    };
-
-    section.addEventListener('mousemove', onMove);
-    return () => section.removeEventListener('mousemove', onMove);
-  }, []);
-
   return (
-    <section ref={sectionRef} id="top" className="relative min-h-screen flex items-center overflow-hidden pt-28 pb-20">
+    <section id="top" className="relative min-h-[100svh] flex items-center overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-20">
       <div className="absolute inset-0">
         <FlowBackground className="w-full h-full opacity-[0.35] dark:opacity-[0.35]" />
         <div className="hero-scrim" />
       </div>
-      <div ref={blobA} className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-signal-500/20 blur-[120px]" />
-      <div ref={blobB} className="absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-circuit-500/20 blur-[120px]" />
 
       <motion.div
         className="relative z-10 section-pad w-full flex flex-col items-center text-center gap-7"
@@ -73,9 +38,13 @@ export default function Hero() {
           <Link to="/quote" className="btn-primary">
             Get Free Quote <FiArrowUpRight size={16} />
           </Link>
-          <a href="#projects" className="btn-secondary">
+          <button
+            type="button"
+            onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="btn-secondary"
+          >
             <FiPlay size={14} /> Explore Projects
-          </a>
+          </button>
         </motion.div>
 
         <motion.div

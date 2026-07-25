@@ -7,13 +7,13 @@ const {
   updateService,
   deleteService,
 } = require('../controllers/serviceController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorizeAdmin, attachUserIfPresent } = require('../middleware/auth');
 
-router.route('/').get(getServices).post(protect, authorize('admin'), createService);
+router.route('/').get(attachUserIfPresent, getServices).post(protect, authorizeAdmin('write'), createService);
 router
   .route('/:id')
   .get(getService)
-  .put(protect, authorize('admin'), updateService)
-  .delete(protect, authorize('admin'), deleteService);
+  .put(protect, authorizeAdmin('write'), updateService)
+  .delete(protect, authorizeAdmin('write'), deleteService);
 
 module.exports = router;

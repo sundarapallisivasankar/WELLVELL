@@ -1,0 +1,70 @@
+import api from './api';
+
+// Generic CRUD against any of the simple admin-managed resources
+// (services, technologies, team, testimonials, projects) - every
+// AdminResourceManager instance is driven by these three functions
+// plus the matching read-side function already in contentService.js.
+export const adminCreate = (resource, data) => api.post(`/${resource}`, data);
+export const adminUpdate = (resource, id, data) => api.put(`/${resource}/${id}`, data);
+export const adminDelete = (resource, id) => api.delete(`/${resource}/${id}`);
+
+// Multipart variants for resources with a file field (team photos,
+// project cover images) - same endpoints, different content type.
+export const adminCreateWithFile = (resource, formData) =>
+  api.post(`/${resource}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const adminUpdateWithFile = (resource, id, formData) =>
+  api.put(`/${resource}/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+
+// --- Admin management (super-admin only) ---
+export const getAdmins = () => api.get('/admin');
+export const createAdmin = (data) => api.post('/admin', data);
+export const updateAdminPermissions = (id, canWrite) => api.put(`/admin/${id}/permissions`, { canWrite });
+export const blockAdmin = (id) => api.put(`/admin/${id}/block`);
+export const unblockAdmin = (id) => api.put(`/admin/${id}/unblock`);
+
+// --- Leads: quotes + contact ---
+export const getQuotes = (params) => api.get('/quotes', { params });
+export const getQuote = (id) => api.get(`/quotes/${id}`);
+export const updateQuote = (id, data) => api.put(`/quotes/${id}`, data);
+export const replyToQuote = (id, message) => api.post(`/quotes/${id}/reply`, { message });
+
+export const getContacts = (params) => api.get('/contact', { params });
+export const updateContact = (id, data) => api.put(`/contact/${id}`, data);
+export const replyToContact = (id, message) => api.post(`/contact/${id}/reply`, { message });
+
+// --- Lifecycle template sends (welcome / payment_details / thank_you) ---
+export const sendQuoteTemplate = (id, templateKey, data) =>
+  api.post(`/quotes/${id}/send-template`, { templateKey, data });
+export const sendContactTemplate = (id, templateKey, data) =>
+  api.post(`/contact/${id}/send-template`, { templateKey, data });
+
+// --- Email templates (admin portal editable copy) ---
+export const getEmailTemplates = () => api.get('/email-templates');
+export const getEmailTemplate = (key) => api.get(`/email-templates/${key}`);
+export const addEmailTemplate = (data) => api.post('/email-templates', data);
+export const updateEmailTemplate = (key, data) => api.put(`/email-templates/${key}`, data);
+export const deleteEmailTemplate = (key) => api.delete(`/email-templates/${key}`);
+export const previewEmailTemplate = (key) => api.get(`/email-templates/${key}/preview`);
+export const sendTestEmailTemplate = (key, to) => api.post(`/email-templates/${key}/test`, to ? { to } : {});
+
+// --- Notifications ---
+export const getNotifications = (params) => api.get('/notifications', { params });
+export const markNotificationRead = (id) => api.put(`/notifications/${id}/read`);
+export const markAllNotificationsRead = () => api.put('/notifications/read-all');
+export const deleteNotification = (id) => api.delete(`/notifications/${id}`);
+export const clearAllNotifications = () => api.delete('/notifications/clear-all');
+
+// --- Site settings (global toggles, e.g. hiding the Team section) ---
+export const getSiteSettings = () => api.get('/settings');
+export const updateSiteSettings = (data) => api.put('/settings', data);
+
+// --- Analytics ---
+export const getAnalyticsOverview = () => api.get('/analytics/overview');
+export const getVisitors = (params) => api.get('/analytics/visitors', { params });
+export const getVisitorJourney = (visitorId) => api.get(`/analytics/visitors/${visitorId}`);
+
+// --- Security ---
+export const getSecurityEvents = (params) => api.get('/security/events', { params });
+export const getBlockedIPs = () => api.get('/security/blocked-ips');
+export const blockIP = (ip, reason) => api.post('/security/blocked-ips', { ip, reason });
+export const unblockIP = (id) => api.delete(`/security/blocked-ips/${id}`);

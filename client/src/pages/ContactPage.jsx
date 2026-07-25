@@ -3,10 +3,13 @@ import { motion } from 'framer-motion';
 import { FiMail, FiPhone, FiMapPin, FiGithub, FiLinkedin, FiInstagram, FiMessageCircle, FiCheckCircle } from 'react-icons/fi';
 import SectionHeading from '@/components/ui/SectionHeading';
 import FormField, { inputClass } from '@/components/ui/FormField';
+import EmailOtpVerifier from '@/components/ui/EmailOtpVerifier';
+import Seo from '@/components/seo/Seo';
 import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { submitContactRequest } from '@/services/contentService';
 
 const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '910000000000';
+const PHONE_RE = /^\+?\d{7,15}$/;
 
 const initialForm = { name: '', email: '', phone: '', subject: '', message: '' };
 
@@ -15,6 +18,7 @@ export default function ContactPage() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
   const [serverError, setServerError] = useState('');
+  const [emailVerification, setEmailVerification] = useState({ verified: false, otp: '', token: '' });
 
   const update = (field, value) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -22,6 +26,8 @@ export default function ContactPage() {
     const next = {};
     if (!form.name.trim()) next.name = 'Name is required';
     if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid email address';
+    else if (!emailVerification.verified) next.email = 'Please verify your email to continue';
+    if (form.phone.trim() && !PHONE_RE.test(form.phone.trim().replace(/[\s()-]/g, ''))) next.phone = 'Enter a valid phone number';
     if (!form.message.trim()) next.message = 'Please add a short message';
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -33,9 +39,14 @@ export default function ContactPage() {
     setStatus('submitting');
     setServerError('');
     try {
-      await submitContactRequest(form);
+      await submitContactRequest({
+        ...form,
+        emailVerificationToken: emailVerification.token,
+        emailVerificationOtp: emailVerification.otp,
+      });
       setStatus('success');
       setForm(initialForm);
+      setEmailVerification({ verified: false, otp: '', token: '' });
     } catch (err) {
       setStatus('error');
       setServerError(err.message || 'Something went wrong. Please try again.');
@@ -44,6 +55,11 @@ export default function ContactPage() {
 
   return (
     <div className="pt-32 pb-24 section-pad">
+      <Seo
+        title="Contact Us"
+        description="Get in touch with Wellvell to discuss your web app, e-commerce, dashboard, or custom software project. We usually reply within a day or two."
+        path="/contact"
+      />
       <SectionHeading
         eyebrow="Contact"
         title="Let's talk about your project"
@@ -64,7 +80,7 @@ export default function ContactPage() {
               animate={{ opacity: 1, scale: 1 }}
               className="flex flex-col items-center text-center py-10"
             >
-              <div className="h-14 w-14 rounded-full bg-gradient-to-br from-circuit-500 to-trace-400 flex items-center justify-center mb-5">
+              <div className="h-14 w-14 rounded-full bg-signal-600 flex items-center justify-center mb-5">
                 <FiCheckCircle size={26} className="text-white" />
               </div>
               <h3 className="font-display text-xl font-semibold text-slate-50 mb-2">Message sent</h3>
@@ -83,6 +99,7 @@ export default function ContactPage() {
                 </FormField>
                 <FormField label="Email" required error={errors.email}>
                   <input type="email" className={inputClass} value={form.email} onChange={(e) => update('email', e.target.value)} placeholder="you@example.com" />
+                  <EmailOtpVerifier email={form.email} onVerifiedChange={setEmailVerification} />
                 </FormField>
               </div>
               <div className="grid sm:grid-cols-2 gap-5">

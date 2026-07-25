@@ -7,6 +7,7 @@ import {
 import SectionHeading from '@/components/ui/SectionHeading';
 import FormField, { inputClass } from '@/components/ui/FormField';
 import GlassCard from '@/components/ui/GlassCard';
+import Seo from '@/components/seo/Seo';
 import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { registerClient, loginClient, getCurrentUser } from '@/services/authService';
 
@@ -60,6 +61,12 @@ export default function ClientPortalPage() {
 
   return (
     <div className="pt-32 pb-24 section-pad">
+      <Seo
+        title="Client Portal"
+        description="Sign in to track your project's status, deliverables, milestones, and invoices in the Wellvell client portal."
+        path="/client-portal"
+        noindex
+      />
       <SectionHeading
         eyebrow="Client Portal"
         title={user ? `Welcome back, ${user.name.split(' ')[0]}` : 'Sign in to your project'}
@@ -84,7 +91,7 @@ export default function ClientPortalPage() {
                 key={m}
                 onClick={() => setMode(m)}
                 className={`flex-1 py-2 rounded-full text-sm font-medium capitalize transition-colors ${
-                  mode === m ? 'bg-gradient-to-r from-circuit-500 to-signal-500 text-white' : 'text-slate-400'
+                  mode === m ? 'bg-signal-600 text-white' : 'text-slate-400'
                 }`}
               >
                 {m === 'login' ? 'Sign In' : 'Create Account'}

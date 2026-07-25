@@ -6,9 +6,9 @@ const {
   createPost,
   addComment,
 } = require('../controllers/blogController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorizeAdmin } = require('../middleware/auth');
 
-router.route('/').get(getPosts).post(protect, authorize('admin'), createPost);
+router.route('/').get(getPosts).post(protect, authorizeAdmin('write'), createPost);
 router.route('/:slug').get(getPost);
 router.route('/:slug/comments').post(addComment);
 

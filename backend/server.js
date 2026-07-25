@@ -5,31 +5,76 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const mongoSanitize = require('express-mongo-sanitize');
+const cookieParser = require('cookie-parser');
 
 const connectDB = require('./config/db');
+const bootstrapSuperAdmin = require('./config/bootstrapAdmin');
+const bootstrapEmailTemplates = require('./config/bootstrapEmailTemplates');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const { checkBlockedIP, detectSuspiciousInput } = require('./middleware/security');
+const { assignVisitorId } = require('./middleware/visitorTracking');
 
 const app = express();
 
-// --- Security & parsing middleware ---
+// Render (and most hosts) sit behind a reverse proxy - without this,
+// req.ip is the proxy's address, not the real client's, which breaks
+// every IP-based security/analytics feature below.
+app.set('trust proxy', 1);
+
+// --- Security & parsing middleware (order matters here) ---
 app.use(helmet());
+
+// Two separate frontends now call this API - the public site
+// (CLIENT_URL) and the admin portal (ADMIN_URL), deployed as
+// completely separate apps on their own origins. A literal '*' origin
+// can't be combined with credentials:true per the CORS spec anyway,
+// so this also fixes a latent bug in the previous single-origin setup.
+const allowedOrigins = [process.env.CLIENT_URL, process.env.ADMIN_URL].filter(Boolean);
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || '*',
+    origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)),
     credentials: true,
   })
 );
+app.use(cookieParser());
+app.use(checkBlockedIP);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use(detectSuspiciousInput);
 app.use(mongoSanitize());
 
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
 
-// Rate-limit only the public write endpoints that are open to abuse
-// (quote form, contact form) rather than the whole API.
+// Cheap cookie assignment on every request (no DB write) - see
+// middleware/visitorTracking.js for why the actual analytics write is
+// deferred to POST /api/analytics/track instead of happening here.
+app.use(assignVisitorId);
+
+// --- Rate limiting ---
+// Soft global ceiling on the whole API, on top of the stricter
+// per-endpoint limiters below - the realistic app-level answer to
+// "DDoS-style abuse" (see README Phase 2 notes on scope).
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many requests, please try again later.' },
+});
+app.use('/api', apiLimiter);
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many login attempts, please try again later.' },
+});
+app.use('/api/auth/login', authLimiter);
+
 const formLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -38,6 +83,17 @@ const formLimiter = rateLimit({
 app.use('/api/quotes', formLimiter);
 app.use('/api/contact', formLimiter);
 
+// Tighter limit on OTP requests specifically - each one sends a real
+// email, so this is the endpoint most worth protecting from abuse.
+const otpLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many verification requests, please try again later.' },
+});
+app.use('/api/otp', otpLimiter);
+
 // --- Health check ---
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'API is running', timestamp: new Date().toISOString() });
@@ -45,7 +101,9 @@ app.get('/api/health', (req, res) => {
 
 // --- Routes ---
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/services', require('./routes/serviceRoutes'));
+app.use('/api/technologies', require('./routes/technologyRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
 app.use('/api/testimonials', require('./routes/testimonialRoutes'));
 app.use('/api/team', require('./routes/teamRoutes'));
@@ -54,8 +112,15 @@ app.use('/api/pricing', require('./routes/pricingRoutes'));
 app.use('/api/quotes', require('./routes/quoteRoutes'));
 app.use('/api/contact', require('./routes/contactRoutes'));
 app.use('/api/blog', require('./routes/blogRoutes'));
-// Future routes (Invoice, Notification) will mount the same way once
-// the admin dashboard / client portal need them — models already exist.
+app.use('/api/stats', require('./routes/statsRoutes'));
+app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/analytics', require('./routes/analyticsRoutes'));
+app.use('/api/security', require('./routes/securityRoutes'));
+app.use('/api/email-templates', require('./routes/emailTemplateRoutes'));
+app.use('/api/otp', require('./routes/otpRoutes'));
+app.use('/api/settings', require('./routes/siteSettingsRoutes'));
+// Future routes (Invoice) will mount the same way once the client
+// portal needs them — the model already exists.
 
 app.use(notFound);
 app.use(errorHandler);
@@ -64,6 +129,8 @@ const PORT = process.env.PORT || 5000;
 
 const start = async () => {
   await connectDB();
+  await bootstrapSuperAdmin();
+  await bootstrapEmailTemplates();
   app.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });

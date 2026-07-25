@@ -1,28 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { FiMenu, FiX, FiSun, FiMoon, FiArrowUpRight } from 'react-icons/fi';
 import Logo from '@/components/ui/Logo';
 import { useTheme } from '@/context/ThemeContext';
+import { useFetchData } from '@/hooks/useFetchData';
+import { getSiteSettings } from '@/services/contentService';
 
-const NAV_LINKS = [
+const ALL_NAV_LINKS = [
   { label: 'Home', id: 'top' },
   { label: 'About', id: 'about' },
   { label: 'Services', id: 'services' },
   { label: 'Projects', id: 'projects' },
   { label: 'Process', id: 'process' },
-  { label: 'Team', id: 'team' },
   { label: 'Testimonials', id: 'testimonials' },
-  { label: 'Pricing', id: 'pricing' },
+  { label: 'Team', id: 'team' },
   { label: 'FAQ', id: 'faq' },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState('top');
   const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
+  const { data: settings } = useFetchData(getSiteSettings, { teamSectionEnabled: true });
+  const NAV_LINKS = ALL_NAV_LINKS.filter((l) => l.id !== 'team' || settings.teamSectionEnabled !== false);
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -34,6 +41,29 @@ export default function Navbar() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  // Scrollspy: highlight whichever section is currently most in view
+  // so the nav gives a sense of "you are here" while scrolling, not
+  // just on click.
+  useEffect(() => {
+    if (location.pathname !== '/') return undefined;
+    const sectionIds = ['top', ...NAV_LINKS.filter((l) => l.id !== 'top').map((l) => l.id)];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length > 0) {
+          const topMost = visible.reduce((a, b) => (a.intersectionRatio > b.intersectionRatio ? a : b));
+          setActiveId(topMost.target.id);
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [location.pathname]);
+
   const goToSection = (id) => {
     if (location.pathname === '/') {
       if (id === 'top') {
@@ -42,7 +72,10 @@ export default function Navbar() {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     } else {
-      navigate(`/#${id}`);
+      // Router state, not a URL hash - keeps the address bar clean
+      // while still telling Home which section to scroll to once it
+      // mounts (see App.jsx's ScrollAndHashManager).
+      navigate('/', { state: { scrollTo: id } });
     }
   };
 
@@ -52,21 +85,37 @@ export default function Navbar() {
         scrolled ? 'nav-surface py-3' : 'bg-transparent py-5'
       }`}
     >
+      <motion.div
+        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-signal-500"
+        style={{ scaleX: progress }}
+      />
       <div className="section-pad flex items-center justify-between">
         <button onClick={() => goToSection('top')} aria-label="Go to homepage">
           <Logo />
         </button>
 
         <nav className="hidden lg:flex items-center gap-1">
-          {NAV_LINKS.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => goToSection(link.id)}
-              className="px-3.5 py-2 text-sm text-slate-300 hover:text-white dark:text-slate-300 dark:hover:text-white transition-colors rounded-full hover:bg-white/5"
-            >
-              {link.label}
-            </button>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = location.pathname === '/' && activeId === link.id;
+            return (
+              <button
+                key={link.id}
+                onClick={() => goToSection(link.id)}
+                className={`relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors ${
+                  isActive ? 'text-white' : 'text-slate-300 hover:text-white dark:text-slate-300 dark:hover:text-white hover:bg-white/5'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    className="absolute inset-0 rounded-full bg-signal-600"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         <div className="hidden lg:flex items-center gap-3">

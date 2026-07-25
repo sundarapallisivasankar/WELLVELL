@@ -15,11 +15,16 @@ const getAll = (Model, defaultSort = 'order') =>
     const filter = { ...req.query };
     ['sort', 'limit', 'page'].forEach((key) => delete filter[key]);
 
-    // Only show active/approved items on the public site by default.
-    if (Model.schema.path('isActive') && filter.isActive === undefined) {
+    // Only show active/approved items by default - except to a logged
+    // in admin/super-admin (req.user, via the soft attachUserIfPresent
+    // middleware on these routes), who needs to see and manage
+    // inactive/unapproved items too. An explicit ?isActive=/?isApproved=
+    // query still always wins either way.
+    const isAdminRequest = req.user && (req.user.role === 'admin' || req.user.role === 'super-admin');
+    if (!isAdminRequest && Model.schema.path('isActive') && filter.isActive === undefined) {
       filter.isActive = true;
     }
-    if (Model.schema.path('isApproved') && filter.isApproved === undefined) {
+    if (!isAdminRequest && Model.schema.path('isApproved') && filter.isApproved === undefined) {
       filter.isApproved = true;
     }
 

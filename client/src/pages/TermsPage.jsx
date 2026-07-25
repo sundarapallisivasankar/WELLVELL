@@ -1,8 +1,10 @@
 import SectionHeading from '@/components/ui/SectionHeading';
+import Seo from '@/components/seo/Seo';
 
 export default function TermsPage() {
   return (
     <div className="pt-32 pb-24 section-pad">
+      <Seo title="Terms of Service" description="The terms and conditions that govern working with Wellvell." path="/terms" />
       <SectionHeading eyebrow="Legal" title="Terms of Service" align="left" />
       <div className="max-w-2xl mx-auto lg:mx-0 mt-10 flex flex-col gap-6 text-sm text-slate-400 leading-relaxed">
         <p className="text-xs text-slate-600 font-mono">Template - replace with your actual terms before launch.</p>

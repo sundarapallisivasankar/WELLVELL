@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
 import SectionHeading from '@/components/ui/SectionHeading';
 import AnimatedStat from '@/components/ui/AnimatedStat';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
-import { stats } from '@/data/fallbackData';
+import { useFetchData } from '@/hooks/useFetchData';
+import { getStats } from '@/services/contentService';
+import { fallbackStats } from '@/data/fallbackData';
 
 const VALUES = [
   { title: 'Mission', body: 'Give growing businesses access to the same systems quality as a full-size engineering team.' },
@@ -11,6 +14,16 @@ const VALUES = [
 ];
 
 export default function About() {
+  const { data: liveStats, loading } = useFetchData(getStats, fallbackStats);
+
+  const stats = [
+    { label: 'Projects Completed', value: liveStats.projectsCount, suffix: '+' },
+    { label: 'Satisfied Clients', value: liveStats.clientsCount, suffix: '+' },
+    { label: 'Technologies Used', value: liveStats.technologiesCount, suffix: '+' },
+    // Descriptive, not a database metric - always shown as-is.
+    { label: 'Support Availability', value: 24, suffix: '/7' },
+  ];
+
   return (
     <section id="about" className="section-pad py-24 lg:py-32">
       <SectionHeading
@@ -41,9 +54,14 @@ export default function About() {
         whileInView="show"
         viewport={viewportOnce}
       >
-        {stats.map((s) => (
-          <AnimatedStat key={s.label} value={s.value} suffix={s.suffix} label={s.label} />
-        ))}
+        {loading
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex flex-col items-center gap-2">
+                <Skeleton className="h-9 w-16" />
+                <Skeleton className="h-3 w-20" />
+              </div>
+            ))
+          : stats.map((s) => <AnimatedStat key={s.label} value={s.value} suffix={s.suffix} label={s.label} />)}
       </motion.div>
     </section>
   );

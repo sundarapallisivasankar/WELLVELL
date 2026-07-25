@@ -17,3 +17,6 @@ const ICONS = {
 export function getIcon(key) {
   return ICONS[key] || FiBox;
 }
+
+// The allow-list itself, for the admin portal's icon <select>.
+export const ICON_KEYS = Object.keys(ICONS);

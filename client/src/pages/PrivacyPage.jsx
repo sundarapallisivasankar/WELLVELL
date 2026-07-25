@@ -1,8 +1,10 @@
 import SectionHeading from '@/components/ui/SectionHeading';
+import Seo from '@/components/seo/Seo';
 
 export default function PrivacyPage() {
   return (
     <div className="pt-32 pb-24 section-pad">
+      <Seo title="Privacy Policy" description="How Wellvell collects, uses, and protects the information you share with us." path="/privacy" />
       <SectionHeading eyebrow="Legal" title="Privacy Policy" align="left" />
       <div className="max-w-2xl mx-auto lg:mx-0 mt-10 flex flex-col gap-6 text-sm text-slate-400 leading-relaxed">
         <p className="text-xs text-slate-600 font-mono">Template - replace with your actual policy before launch.</p>

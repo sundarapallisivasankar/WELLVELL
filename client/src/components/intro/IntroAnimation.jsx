@@ -6,10 +6,9 @@ const TAGLINE = 'Seamless Systems. Infinite Growth.';
 
 /**
  * One-time cinematic loader shown on first visit per browser session:
- * the Wellvell mark glows/zooms in over the flow-line background,
- * then the wordmark and tagline resolve, then the whole thing
- * dissolves into the homepage. Skipped entirely for reduced-motion
- * users.
+ * the Wellvell mark scales in over the flow-line background, then the
+ * wordmark and tagline resolve, then the whole thing dissolves into
+ * the homepage. Skipped entirely for reduced-motion users.
  */
 export default function IntroAnimation({ onComplete }) {
   const [stage, setStage] = useState(0);
@@ -41,21 +40,11 @@ export default function IntroAnimation({ onComplete }) {
           exit={{ opacity: 0, transition: { duration: 0.6, ease: 'easeInOut' } }}
         >
           <FlowBackground className="absolute inset-0 w-full h-full opacity-40" />
-          <div className="absolute inset-0 bg-gradient-to-t from-void-950 via-transparent to-void-950" />
 
           <motion.div
             className="relative z-10 w-40 sm:w-48"
             initial={{ opacity: 0, scale: 0.7, rotate: -10 }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              rotate: 0,
-              filter: [
-                'drop-shadow(0 0 0px rgba(45,212,192,0))',
-                'drop-shadow(0 0 30px rgba(45,212,192,0.65))',
-                'drop-shadow(0 0 16px rgba(45,212,192,0.45))',
-              ],
-            }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
           >
             <img src="/logo-mark.png" alt="Wellvell" className="w-full h-auto object-contain" />

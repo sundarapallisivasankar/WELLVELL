@@ -1,23 +1,29 @@
 import { Link } from 'react-router-dom';
 import { FiGithub, FiLinkedin, FiInstagram, FiMail, FiPhone } from 'react-icons/fi';
 import Logo from '@/components/ui/Logo';
+import { useFetchData } from '@/hooks/useFetchData';
+import { getSiteSettings } from '@/services/contentService';
 
+// `scrollTo` (instead of a URL hash) is passed as router state so Home
+// knows which section to scroll to once it mounts, without the address
+// bar ever showing a "#section" fragment - see App.jsx's
+// ScrollAndHashManager, which reads location.state.scrollTo.
 const quickLinks = [
-  { label: 'About', href: '/#about' },
-  { label: 'Projects', href: '/#projects' },
-  { label: 'Team', href: '/#team' },
-  { label: 'Pricing', href: '/#pricing' },
+  { label: 'About', href: '/', scrollTo: 'about' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Process', href: '/', scrollTo: 'process' },
+  { label: 'Team', href: '/', scrollTo: 'team' },
 ];
 
 const serviceLinks = [
-  { label: 'Web Development', href: '/#services' },
-  { label: 'Systems & Integrations', href: '/#services' },
-  { label: 'Product Development', href: '/#services' },
-  { label: 'UI/UX Design', href: '/#services' },
+  { label: 'Web Development', href: '/services' },
+  { label: 'Systems & Integrations', href: '/services' },
+  { label: 'Product Development', href: '/services' },
+  { label: 'UI/UX Design', href: '/services' },
 ];
 
 const resourceLinks = [
-  { label: 'FAQ', href: '/#faq' },
+  { label: 'FAQ', href: '/', scrollTo: 'faq' },
   { label: 'Request a Quote', href: '/quote' },
   { label: 'Contact', href: '/contact' },
   { label: 'Client Portal', href: '/client-portal' },
@@ -25,6 +31,8 @@ const resourceLinks = [
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { data: settings } = useFetchData(getSiteSettings, { teamSectionEnabled: true });
+  const companyLinks = quickLinks.filter((l) => l.scrollTo !== 'team' || settings.teamSectionEnabled !== false);
 
   return (
     <footer className="footer-surface">
@@ -56,7 +64,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <FooterColumn title="Company" links={quickLinks} />
+        <FooterColumn title="Company" links={companyLinks} />
         <FooterColumn title="Services" links={serviceLinks} />
         <FooterColumn title="Resources" links={resourceLinks} />
       </div>
@@ -84,7 +92,11 @@ function FooterColumn({ title, links }) {
       <ul className="flex flex-col gap-2.5">
         {links.map((link) => (
           <li key={link.label}>
-            <Link to={link.href} className="text-sm text-slate-400 hover:text-trace-300 transition-colors">
+            <Link
+              to={link.href}
+              state={link.scrollTo ? { scrollTo: link.scrollTo } : undefined}
+              className="text-sm text-slate-400 hover:text-trace-300 transition-colors"
+            >
               {link.label}
             </Link>
           </li>

@@ -7,13 +7,20 @@ const {
   updateTeamMember,
   deleteTeamMember,
 } = require('../controllers/teamController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorizeAdmin, attachUserIfPresent } = require('../middleware/auth');
+const { uploadImage } = require('../middleware/upload');
 
-router.route('/').get(getTeamMembers).post(protect, authorize('admin'), createTeamMember);
+// 'photo' is the multipart field name the admin portal's team-member
+// form sends the file under; a successful upload sets req.body.photoUrl
+// before createTeamMember/updateTeamMember run.
+router
+  .route('/')
+  .get(attachUserIfPresent, getTeamMembers)
+  .post(protect, authorizeAdmin('write'), ...uploadImage('photo', 'photoUrl', 'wellvell/team'), createTeamMember);
 router
   .route('/:id')
   .get(getTeamMember)
-  .put(protect, authorize('admin'), updateTeamMember)
-  .delete(protect, authorize('admin'), deleteTeamMember);
+  .put(protect, authorizeAdmin('write'), ...uploadImage('photo', 'photoUrl', 'wellvell/team'), updateTeamMember)
+  .delete(protect, authorizeAdmin('write'), deleteTeamMember);
 
 module.exports = router;

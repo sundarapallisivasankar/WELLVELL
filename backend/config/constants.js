@@ -37,5 +37,22 @@ module.exports = {
     '2+ months',
     'Flexible',
   ],
-  USER_ROLES: ['client', 'admin'],
+  USER_ROLES: ['client', 'admin', 'super-admin'],
+  SECURITY_EVENT_TYPES: [
+    'rate-limit-exceeded',
+    'bruteforce-login',
+    'sql-injection-attempt',
+    'nosql-injection-attempt',
+    'xss-attempt',
+    'blocked-ip-request',
+  ],
+  SECURITY_SEVERITY: ['low', 'medium', 'high'],
+  // Fixed set of lifecycle emails an admin can customize but not
+  // rename/add-to from the UI - keeps the send-flow (welcome on
+  // request -> payment details on completion -> thank you) predictable.
+  EMAIL_TEMPLATE_KEYS: ['welcome', 'payment_details', 'thank_you'],
+  // Accepts an optional leading + and 7-15 digits, once spaces/dashes/
+  // parens are stripped - loose enough for international numbers
+  // without pretending to fully validate every country's format.
+  PHONE_REGEX: /^\+?\d{7,15}$/,
 };

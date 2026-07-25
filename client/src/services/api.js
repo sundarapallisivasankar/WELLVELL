@@ -5,6 +5,9 @@ import axios from 'axios';
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
   headers: { 'Content-Type': 'application/json' },
+  // Required for the anonymous visitor-tracking cookie to round-trip
+  // once frontend and backend are on different domains in production.
+  withCredentials: true,
 });
 
 // Attaches the JWT for future admin / client-portal authenticated calls.

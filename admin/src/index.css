@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+/* Manual dark-mode toggle (class strategy) instead of Tailwind v4's
+   default prefers-color-scheme-only behavior. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Brand palette sampled directly from the Wellvell mark: deep forest
+     green resolving through teal into a bright cyan-teal accent.
+     Variable names (circuit/signal/trace) are kept as-is from the
+     original build system so every existing utility class - buttons,
+     gradients, glows, icons - inherits the new brand colors without
+     touching a single component file. */
+  --color-void-950: #05080a;
+  
+  --color-void-900: #080b0d;
+  --color-void-800: #0e1214;
+  --color-void-700: #141a1c;
+  --color-void-600: #1b2225;
+  --color-void-500: #262f32;
+
+  --color-circuit-400: #2fa374;
+  --color-circuit-500: #0e8f63;
+  --color-circuit-600: #075c40;
+
+  --color-signal-400: #2dbfae;
+  --color-signal-500: #12968f;
+  --color-signal-600: #0c7a74;
+
+  --color-trace-300: #7fe6d9;
+  --color-trace-400: #2dd4c0;
+  --color-trace-500: #14b8a6;
+
+  --color-paper-50: #f6f7f2;
+  --color-paper-100: #eef0e9;
+  --color-ink-900: #16191b;
+  --color-ink-700: #33383c;
+  --color-slate-400: #96a0b5;
+  --color-slate-500: #7c8598;
+}
+
+@layer base {
+  * {
+    @apply border-void-500/20;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-void-900 text-slate-100 font-body antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  html.light body {
+    @apply bg-paper-50 text-ink-900;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    background: var(--color-signal-500);
+    color: white;
+  }
+
+  /* Respect reduced-motion preferences site-wide */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Eyebrow / kicker label used above section headings - mono type
+     gives it a technical, systems-label feel. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase text-trace-400;
+  }
+
+  /* Glass card surface - used for structural/utility panels (forms,
+     footer blocks, dashboard chrome) that should stay quiet and flat.
+     Content cards (Services, Team, Pricing, etc.) use .spot-card
+     instead, see below. */
+  .glass-card {
+    @apply bg-white/[0.035] dark:bg-white/[0.035] backdrop-blur-xl border border-white/[0.08] rounded-2xl;
+  }
+  html.light .glass-card {
+    @apply bg-white border-ink-900/[0.06] shadow-[0_1px_2px_rgba(22,25,27,0.04)];
+  }
+
+  /* Content card surface - bordered and bold in both themes, but
+     follows the page: dark surface in dark mode, cream/white surface
+     in light mode (paired with the "Light-mode adaptation layer"
+     below for text/border colors). Paired with GlassCard.jsx for the
+     pointer-driven tilt + spotlight. */
+  .spot-card {
+    @apply relative rounded-2xl border border-white/10 bg-void-900 overflow-hidden;
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 16px 32px -20px rgba(0, 0, 0, 0.5);
+    transition: border-color 300ms ease;
+  }
+  html.light .spot-card {
+    @apply bg-white border-ink-900/[0.08];
+    box-shadow: 0 16px 32px -20px rgba(22, 25, 27, 0.18);
+  }
+  .spot-card-spotlight {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 400ms ease;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.06), transparent 70%);
+  }
+  html.light .spot-card-spotlight {
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(14, 143, 99, 0.08), transparent 70%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spot-card:hover .spot-card-spotlight {
+      opacity: 1;
+    }
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold text-sm text-white
+      bg-signal-600 shadow-[0_1px_0_0_rgba(255,255,255,0.1)_inset]
+      transition-all duration-300 hover:bg-signal-500 hover:-translate-y-0.5 active:translate-y-0;
+  }
+
+  /* Category/filter pill (Services, Projects listing pages). The
+     active state is a solid, bold chip - not a translucent tint - so
+     it stays readable on both the dark and cream backgrounds. */
+  .filter-pill {
+    @apply px-4 py-2 rounded-full text-xs font-mono tracking-wide border border-white/10 text-slate-400 transition-colors hover:text-slate-200 hover:border-white/20;
+  }
+  html.light .filter-pill {
+    @apply border-ink-900/12 text-ink-700 hover:border-ink-900/25;
+  }
+  .filter-pill-active {
+    @apply px-4 py-2 rounded-full text-xs font-mono tracking-wide border border-transparent bg-signal-600 text-white;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold text-sm
+      border border-white/15 text-slate-100
+      transition-all duration-300 hover:border-trace-400/60 hover:text-trace-300 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  html.light .btn-secondary {
+    @apply border-ink-900/15 text-ink-900 hover:border-circuit-500/60 hover:text-circuit-600;
+  }
+
+  /* Solid brand accent for emphasised inline text - previously a
+     gradient-text clip; now a single flat color per theme. */
+  .gradient-text {
+    @apply text-trace-400;
+  }
+  html.light .gradient-text {
+    @apply text-circuit-600;
+  }
+
+  /* Section divider: a thin flat line with a small solid dot in the
+     middle, standing in for a plain <hr> between major sections. */
+  .trace-divider {
+    @apply relative h-px w-full bg-white/15;
+  }
+  html.light .trace-divider {
+    @apply bg-ink-900/10;
+  }
+  .trace-divider::before {
+    content: "";
+    @apply absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-trace-400;
+  }
+
+  .section-pad {
+    @apply px-6 sm:px-10 lg:px-16 xl:px-24;
+  }
+
+  /* Flat scrim behind the Hero content so text stays legible over the
+     ambient line art - a single translucent layer, not a blended
+     gradient wash. */
+  .hero-scrim {
+    @apply absolute inset-0 bg-void-900/60;
+  }
+  html.light .hero-scrim {
+    @apply bg-paper-50/70;
+  }
+
+  /* Alternating section background used to break up long homepage
+     scroll (Services, Why Choose Us, Team, FAQ). */
+  .section-alt {
+    @apply bg-void-950/40;
+  }
+  html.light .section-alt {
+    @apply bg-paper-100/80;
+  }
+
+  .nav-surface {
+    @apply bg-void-900/80 backdrop-blur-xl border-b border-white/[0.06];
+  }
+  html.light .nav-surface {
+    @apply bg-paper-50/85 border-b border-ink-900/[0.06];
+  }
+
+  .footer-surface {
+    @apply border-t border-white/[0.06] bg-void-950;
+  }
+  html.light .footer-surface {
+    @apply border-t border-ink-900/10 bg-paper-100;
+  }
+
+  /* Form input surface used by FormField.jsx across the Quote,
+     Contact, and Client Portal forms. */
+  .input-field {
+    @apply w-full rounded-xl bg-white/[0.03] border border-white/10 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-trace-400/60 focus:ring-1 focus:ring-trace-400/30 transition-colors;
+  }
+  html.light .input-field {
+    background-color: rgba(22, 25, 27, 0.03);
+    border-color: rgba(22, 25, 27, 0.15);
+    color: var(--color-ink-900);
+  }
+
+  /* Native <select> dropdown popups are rendered by the browser's own
+     UI layer, not the page - our translucent .input-field background
+     doesn't carry into that popup, so without this the browser falls
+     back to its default (light) popup surface while still applying
+     our near-white text color on top of it, making options unreadable
+     in dark mode. color-scheme fixes the native popup chrome itself;
+     the explicit solid option colors are a defense-in-depth backup. */
+  select {
+    color-scheme: dark;
+  }
+  html.light select {
+    color-scheme: light;
+  }
+  select option {
+    background-color: var(--color-void-800);
+    color: var(--color-paper-50);
+  }
+  html.light select option {
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-900);
+  }
+
+  /* Testimonials wall: each column is a fixed-height window with a
+     top/bottom fade mask; the track inside is a doubled list that
+     drifts downward forever, snapping invisibly at the halfway point. */
+  .testimonial-column {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+  }
+  .testimonial-track {
+    animation-name: testimonial-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .testimonial-column:hover .testimonial-track {
+    animation-play-state: paused;
+  }
+  @keyframes testimonial-fall {
+    from { transform: translateY(-50%); }
+    to { transform: translateY(0%); }
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* --- Light-mode adaptation layer ---
+     Most components were written with a dark-mode-first palette:
+     text-slate-*, border-white/*, bg-white/[...]. Rather than adding
+     dark:/light: variants to every single usage across every
+     section, remap the specific shades actually in use when the
+     light theme is active, so contrast and visible borders hold up
+     app-wide without a full per-component rewrite. All scoped under
+     html.light, so dark mode (the default) is completely unaffected. */
+
+  html.light .text-slate-50,
+  html.light .text-slate-100,
+  html.light .text-slate-200 {
+    color: var(--color-ink-900);
+  }
+  html.light .text-slate-300,
+  html.light .text-slate-400 {
+    color: #52585c;
+  }
+  html.light .text-slate-500,
+  html.light .text-slate-600 {
+    color: #767c80;
+  }
+  html.light .placeholder\:text-slate-600::placeholder {
+    color: #a3a9ab;
+  }
+
+  /* Translucent white borders/fills -> translucent ink equivalents,
+     so cards, pills, and form inputs stay visible on a light page. */
+  html.light .border-white\/10,
+  html.light .border-white\/15 {
+    border-color: rgba(22, 25, 27, 0.12);
+  }
+  html.light .border-white\/\[0\.06\],
+  html.light .border-white\/\[0\.08\] {
+    border-color: rgba(22, 25, 27, 0.08);
+  }
+  html.light .bg-white\/\[0\.03\],
+  html.light .bg-white\/\[0\.035\],
+  html.light .bg-white\/\[0\.04\] {
+    background-color: rgba(22, 25, 27, 0.035);
+  }
+  html.light .bg-white\/5,
+  html.light .hover\:bg-white\/5:hover {
+    background-color: rgba(22, 25, 27, 0.05);
+  }
+  html.light .hover\:border-white\/20:hover {
+    border-color: rgba(22, 25, 27, 0.22);
+  }
+  html.light .bg-white\/10,
+  html.light .bg-white\/15 {
+    background-color: rgba(22, 25, 27, 0.12);
+  }
+}

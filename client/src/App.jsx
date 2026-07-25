@@ -3,13 +3,18 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import FloatingActions from '@/components/layout/FloatingActions';
+import CookieConsent from '@/components/layout/CookieConsent';
 import IntroAnimation from '@/components/intro/IntroAnimation';
+import { trackPageView } from '@/services/analyticsService';
+import { hasAnalyticsConsent } from '@/utils/cookieConsent';
 
 // Home stays eager since it's the most common landing route; everything
 // else is code-split so a visitor requesting a quote isn't downloading
 // the client-portal bundle too.
 import Home from '@/pages/Home';
+const ServicesPage = lazy(() => import('@/pages/ServicesPage'));
 const ProjectsPage = lazy(() => import('@/pages/ProjectsPage'));
+const ProjectDetailPage = lazy(() => import('@/pages/ProjectDetailPage'));
 const QuotePage = lazy(() => import('@/pages/QuotePage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const ClientPortalPage = lazy(() => import('@/pages/ClientPortalPage'));
@@ -21,16 +26,40 @@ function ScrollAndHashManager() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.hash) {
-      // Give the target route a tick to render before scrolling to it.
-      const id = location.hash.replace('#', '');
+    // Cross-page section links (e.g. Footer's "About") pass a scroll
+    // target via router state instead of a URL hash, so the address bar
+    // stays a clean "/" - state never shows up in the URL. Keyed on
+    // location.key (unique per navigation) so it re-fires even when
+    // navigating to the same pathname twice in a row.
+    const scrollTo = location.state?.scrollTo;
+    if (scrollTo) {
       const timer = setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
       return () => clearTimeout(timer);
     }
     window.scrollTo({ top: 0 });
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.key]);
+
+  useEffect(() => {
+    // Respect the cookie-consent choice: page-view tracking only fires
+    // once the visitor has accepted analytics cookies (see
+    // components/layout/CookieConsent.jsx). Declining or not having
+    // chosen yet means no tracking call goes out.
+    if (!hasAnalyticsConsent()) return undefined;
+
+    // Small delay so the destination page's <Seo/> effect has already
+    // set document.title before this reads it.
+    const timer = setTimeout(() => {
+      trackPageView({
+        path: location.pathname,
+        title: document.title,
+        referrer: document.referrer,
+      }).catch(() => {}); // analytics failures should never affect the user
+    }, 150);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
 
   return null;
 }
@@ -64,7 +93,9 @@ export default function App() {
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/services" element={<ServicesPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:slug" element={<ProjectDetailPage />} />
             <Route path="/quote" element={<QuotePage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/client-portal" element={<ClientPortalPage />} />
@@ -77,6 +108,7 @@ export default function App() {
 
       <Footer />
       <FloatingActions />
+      <CookieConsent />
     </div>
   );
 }
