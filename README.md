@@ -260,36 +260,6 @@ including the admin portal UI. Two things still need your own credentials before
 live (both no-op safely until then — see "Still needed from you" below): **Brevo** (email
 sending) and **Cloudinary** (image uploads). Everything else works today.
 
-- [x] **1. Dynamic homepage stats** — `GET /api/stats`, wired into `About.jsx` with a
-      shimmer while loading.
-- [x] **2. Services fully dynamic** — admin portal → Services (add/edit/delete).
-- [x] **3. Technologies fully dynamic** — admin portal → Technologies; shimmer on both
-      Services and Technologies while loading.
-- [x] **4. Projects fully dynamic** — admin portal → Projects (add/edit/delete, cover image
-      upload); shimmer on the project grids.
-- [x] **5. Client testimonials/reviews manageable** — admin portal → Testimonials
-      (add/edit/delete, approve/feature toggles).
-- [x] **6. Team members manageable** — admin portal → Team (add/edit/delete, photo upload).
-- [x] **7. Quote + Contact UI** — the "services offered" chips on the Quote form already
-      loaded from the backend; now also show a shimmer while loading.
-- [x] **8. Analytics** — every public page view is tracked (`POST /api/analytics/track`);
-      admin portal → Analytics shows totals, top pages, and a per-visitor page-view journey.
-- [x] **9. Security alerting** — brute-force login lockout, SQL/NoSQL-injection and XSS
-      detection with auto IP-blocking, all visible (plus manual block/unblock) in admin
-      portal → Security.
-- [x] **10. Cookie-based visitor tracking** — the `wv_visitor_id` cookie backs #8.
-- [x] **11. Email notifications** — wired to **Brevo** (swapped from the earlier
-      nodemailer/SMTP scaffold, matching the pattern from your `glamup-rentals` project - a
-      direct `axios` call to Brevo's transactional email API). Needs `BREVO_API_KEY` in
-      `.env` to actually send (see below).
-- [x] **12. Build order** — backend first, then the admin portal — followed.
-- [x] **13. Visitor/lead management view** — admin portal → Analytics (visitors) and →
-      Quotes/Contact (leads), cross-linked by `visitorId`.
-- [x] **14. Two-tier admin roles** — admin portal → Admins (super-admin only): create
-      admins, toggle read-only/full access, block/unblock. New quote/contact submissions
-      raise a notification (bell icon, badge count); admin portal → Quotes/Contact lets you
-      reply to the client by email straight from the detail panel.
-
 ### Still needed from you
 
 - **`BREVO_API_KEY`** (`backend/.env`) — get it from your Brevo account under SMTP & API →
