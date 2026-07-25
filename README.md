@@ -158,13 +158,13 @@ database yet). Change that password after your first login.
   portal; uploads return a clear error until set, nothing else is affected
 
 **`client/.env`** — see `client/.env.example`:
-- `VITE_API_URL` — where the public site should look for the API (defaults to
-  `http://localhost:5000/api`)
+- `VITE_API_URL` — where the public site should look for the API. Locally, point straight at
+  the backend (`http://localhost:5000/api`, the default). In production, set this to `/api`
+  instead of the real backend URL — see "Deployment" below for why.
 - `VITE_WHATSAPP_NUMBER` — used by the floating WhatsApp button
 
 **`admin/.env`** — see `admin/.env.example`:
-- `VITE_API_URL` — where the admin portal should look for the API (same backend as the
-  public site, defaults to `http://localhost:5000/api`)
+- `VITE_API_URL` — same as above (`http://localhost:5000/api` locally, `/api` in production)
 
 ---
 
@@ -183,8 +183,7 @@ Three separate deployments, all pointing at the one `backend`:
 **Public site → Vercel**
 1. Import the repo in Vercel, set the root directory to `client/`.
 2. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
-3. Add `VITE_API_URL` pointing at your deployed Render backend
-   (e.g. `https://your-api.onrender.com/api`).
+3. Add `VITE_API_URL=/api` (not the real Render URL — see "Hiding the backend URL" below).
 
 **Admin portal → Vercel (a second, separate project)**
 1. Import the repo again in Vercel as a *different* project, root directory `admin/` — do
@@ -192,10 +191,34 @@ Three separate deployments, all pointing at the one `backend`:
    Consider a private/unguessable subdomain (e.g. `portal.yoursite.com`) rather than
    `admin.yoursite.com` for a little obscurity on top of the login wall.
 2. Same framework preset/build settings as the public site.
-3. Add `VITE_API_URL` pointing at the same Render backend.
+3. Add `VITE_API_URL=/api` here too.
 
 Once all three are live, set `CLIENT_URL` and `ADMIN_URL` in the Render backend to your two
 Vercel domains so CORS allows requests from both — requests from anywhere else are rejected.
+
+### Hiding the backend URL from the browser
+
+A browser-based app can never *fully* hide where it's sending requests — the browser has to
+know the destination to make the call, so it will always show up in the Network tab one way
+or another. What we can do is stop the raw Render hostname from ever appearing at all, by
+proxying through your own domain instead of calling Render directly:
+
+- `client/vercel.json` and `admin/vercel.json` each rewrite `/api/*` to
+  `https://wellvell.onrender.com/api/*` **server-side**, on Vercel's edge — not in the browser.
+- With `VITE_API_URL=/api` (a relative path, not the real backend URL), the built JS bundle
+  never contains `wellvell.onrender.com` anywhere, and every request the browser makes goes
+  to your own domain (`yoursite.com/api/...`) — open DevTools and that's all a visitor ever
+  sees. Vercel forwards it to Render behind the scenes.
+- Bonus: since requests now look same-origin to the browser, the visitor-tracking cookie no
+  longer needs cross-site cookie handling in production.
+- If you ever change the Render URL, update it in both `vercel.json` files (and redeploy) —
+  it's the one place the real backend hostname is written down.
+
+This does **not** hide that an API exists, its endpoints, or its payloads — anyone can still
+see requests to `/api/quotes` etc. in the Network tab, just not which literal server is
+handling them. That's the practical ceiling for a public-facing site; true secrecy would
+require the API to not be reachable from the public internet at all, which isn't compatible
+with a client-side app calling it directly.
 
 ---
 
