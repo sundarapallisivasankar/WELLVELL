@@ -5,6 +5,7 @@ import { RowSkeleton } from '@/components/ui/Skeleton';
 import { inputClass } from '@/components/ui/FormField';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { adminCreate, adminUpdate, adminDelete, adminCreateWithFile, adminUpdateWithFile } from '@/services/adminService';
+import { getIcon } from '@/utils/iconMap';
 
 function emptyFormFrom(fields) {
   const form = {};
@@ -14,6 +15,18 @@ function emptyFormFrom(fields) {
     else form[f.key] = '';
   });
   return form;
+}
+
+function IconPreview({ iconKey }) {
+  const Icon = getIcon(iconKey);
+  return (
+    <div
+      title={iconKey || 'No icon selected'}
+      className="h-11 w-11 flex-shrink-0 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-trace-300"
+    >
+      {iconKey ? <Icon size={20} /> : <span className="text-xs text-slate-600">?</span>}
+    </div>
+  );
 }
 
 function toFormValues(item, fields) {
@@ -68,7 +81,15 @@ export default function AdminResourceManager({
 
   const openCreate = () => {
     setEditingItem(null);
-    setForm(emptyFormFrom(fields));
+    const form = emptyFormFrom(fields);
+    // Default "Display Order" to one past whatever's already there, so
+    // a new item naturally goes to the end of the list instead of
+    // forcing the admin to go count and type it themselves.
+    if (fields.some((f) => f.key === 'order' && f.type === 'number')) {
+      const maxOrder = items.reduce((max, item) => Math.max(max, Number(item.order) || 0), 0);
+      form.order = String(maxOrder + 1);
+    }
+    setForm(form);
     setError('');
     setModalOpen(true);
   };
@@ -249,6 +270,46 @@ export default function AdminResourceManager({
                     </option>
                   ))}
                 </select>
+              )}
+
+              {/* Picks from the suggested list via native autocomplete, but
+                  typing anything else (e.g. "Mobile Development") is just
+                  as valid - the backend stores category as free text. */}
+              {f.type === 'combobox' && (
+                <>
+                  <input
+                    list={`${f.key}-options`}
+                    required={f.required}
+                    className={inputClass}
+                    value={form[f.key]}
+                    onChange={(e) => setForm((s) => ({ ...s, [f.key]: e.target.value }))}
+                    placeholder={f.placeholder || 'Select or type a new one...'}
+                  />
+                  <datalist id={`${f.key}-options`}>
+                    {f.options.map((opt) => (
+                      <option key={opt} value={opt} />
+                    ))}
+                  </datalist>
+                </>
+              )}
+
+              {f.type === 'icon-select' && (
+                <div className="flex items-center gap-3">
+                  <select
+                    required={f.required}
+                    className={inputClass}
+                    value={form[f.key]}
+                    onChange={(e) => setForm((s) => ({ ...s, [f.key]: e.target.value }))}
+                  >
+                    <option value="">Select...</option>
+                    {f.options.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                  <IconPreview iconKey={form[f.key]} />
+                </div>
               )}
 
               {f.type === 'checkbox' && (

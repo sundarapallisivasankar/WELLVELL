@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const { PROJECT_CATEGORIES } = require('../config/constants');
 
 const projectSchema = new mongoose.Schema(
   {
@@ -9,7 +8,8 @@ const projectSchema = new mongoose.Schema(
     coverImage: { type: String, required: true },
     images: [{ type: String }],
     techStack: [{ type: String }],
-    category: { type: String, enum: PROJECT_CATEGORIES, required: true },
+    // Free text, not an enum - see Service.js's category field for why.
+    category: { type: String, required: true, trim: true },
     githubUrl: { type: String },
     liveUrl: { type: String },
     client: { type: String },
