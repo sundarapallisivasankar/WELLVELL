@@ -333,3 +333,4 @@ copy carried over from the template, since I don't have details on Wellvell's ac
 service lineup, past projects, or team. Everything there comes from `backend/seed/data.js`
 (and its frontend mirror in `client/src/data/fallbackData.js`) - swap that content for the
 real thing and it'll flow through the whole site automatically.
+** Added Urls and Phone Number also 
