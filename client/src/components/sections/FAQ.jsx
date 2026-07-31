@@ -4,12 +4,28 @@ import { FiPlus } from 'react-icons/fi';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { useFetchData } from '@/hooks/useFetchData';
+import { useJsonLd } from '@/hooks/useJsonLd';
 import { getFAQs } from '@/services/contentService';
 import { fallbackFAQs } from '@/data/fallbackData';
 
 export default function FAQ() {
   const { data: faqs } = useFetchData(getFAQs, fallbackFAQs);
   const [openId, setOpenId] = useState(faqs[0]?._id ?? null);
+
+  useJsonLd(
+    faqs.length
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        }
+      : null,
+    'faq-page'
+  );
 
   return (
     <section id="faq" className="section-pad py-24 lg:py-32 section-alt">

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FiMail, FiPhone, FiMapPin, FiGithub, FiLinkedin, FiInstagram, FiMessageCircle, FiCheckCircle } from 'react-icons/fi';
+import { FiMail, FiPhone, FiMapPin, FiLinkedin, FiInstagram, FiMessageCircle, FiCheckCircle } from 'react-icons/fi';
+import { FaXTwitter } from 'react-icons/fa6';
 import SectionHeading from '@/components/ui/SectionHeading';
 import FormField, { inputClass } from '@/components/ui/FormField';
 import EmailOtpVerifier from '@/components/ui/EmailOtpVerifier';
 import Seo from '@/components/seo/Seo';
 import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { submitContactRequest } from '@/services/contentService';
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/utils/socialLinks';
 
 const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '910000000000';
 const PHONE_RE = /^\+?\d{7,15}$/;
@@ -136,8 +138,8 @@ export default function ContactPage() {
           className="lg:col-span-2 flex flex-col gap-5"
         >
           <motion.div variants={fadeUp} className="glass-card p-6 flex flex-col gap-5">
-            <ContactRow icon={FiMail} label="Email" value="hello@wellvell.com" href="mailto:hello@wellvell.com" />
-            <ContactRow icon={FiPhone} label="Phone" value="+91 00000 00000" href="tel:+910000000000" />
+            <ContactRow icon={FiMail} label="Email" value={CONTACT_EMAIL} href={`mailto:${CONTACT_EMAIL}`} />
+            <ContactRow icon={FiPhone} label="Phone" value="+91 63041 14648" href="tel:+916304114648" />
             <ContactRow icon={FiMapPin} label="Location" value="Vijayawada, Andhra Pradesh, India" />
             <ContactRow icon={FiMessageCircle} label="WhatsApp" value="Chat with us" href={`https://wa.me/${WHATSAPP_NUMBER}`} external />
           </motion.div>
@@ -152,9 +154,9 @@ export default function ContactPage() {
 
           <motion.div variants={fadeUp} className="flex items-center gap-3">
             {[
-              { icon: FiGithub, href: 'https://github.com', label: 'GitHub' },
-              { icon: FiLinkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
-              { icon: FiInstagram, href: 'https://instagram.com', label: 'Instagram' },
+              { icon: FaXTwitter, href: SOCIAL_LINKS.twitter, label: 'Twitter' },
+              { icon: FiLinkedin, href: SOCIAL_LINKS.linkedin, label: 'LinkedIn' },
+              { icon: FiInstagram, href: SOCIAL_LINKS.instagram, label: 'Instagram' },
             ].map(({ icon: Icon, href, label }) => (
               <a
                 key={label}

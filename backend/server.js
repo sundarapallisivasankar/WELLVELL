@@ -100,6 +100,10 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'API is running', timestamp: new Date().toISOString() });
 });
 
+// Mounted at the root (not /api) since it's proxied through the
+// client's own domain via vercel.json - see routes/sitemapRoute.js.
+app.use('/', require('./routes/sitemapRoute'));
+
 // --- Routes ---
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));

@@ -295,45 +295,73 @@ const testimonials = [
 
 const faqs = [
   {
-    question: 'What technologies do you build with?',
+    question: 'What web development services do you offer?',
     answer:
-      'Our core stack is React, Node.js, Express, and MongoDB, along with the integration and automation tools your existing systems already run on. We pick the right tool for each project rather than forcing everything into one stack.',
-    category: 'General',
+      'We design and build full-stack web applications, business websites, e-commerce platforms, and admin dashboards using React, Node.js, Express, and MongoDB, along with REST API development and third-party integrations.',
+    category: 'Web Development',
     order: 1,
   },
   {
-    question: 'How long does a typical project take?',
+    question: 'Do you build mobile and cross-platform apps?',
     answer:
-      'A landing page usually takes 1-2 weeks. Full web applications typically run 4-8 weeks depending on scope. Systems-integration projects vary more, since timelines depend on how many platforms are involved. We give a realistic timeline after the discovery call.',
-    category: 'Process',
+      'Yes. We develop mobile applications that connect to the same backend APIs as our web platforms, so your app, website, and admin tools stay in sync on one data source.',
+    category: 'App Development',
     order: 2,
   },
   {
-    question: 'Do you offer support after launch?',
+    question: 'What does your PCB design process involve?',
     answer:
-      'Yes. Every project includes a support window after delivery, and we offer ongoing maintenance plans for clients who want continued updates.',
-    category: 'Support',
+      'Our PCB design workflow covers schematic capture, component selection, layout and routing, and design-for-manufacturing checks before a board goes to fabrication and assembly.',
+    category: 'PCB Design',
     order: 3,
   },
   {
-    question: 'Can you work with our existing codebase?',
+    question: 'Can you design custom antennas for a specific frequency or form factor?',
     answer:
-      'Yes, we regularly pick up existing projects — we start with a short code audit so we understand the current architecture before making changes.',
-    category: 'Process',
+      'Yes. We design and simulate antennas — including PCB trace antennas and external designs — matched to the frequency band, radiation pattern, and physical constraints of the device they go into.',
+    category: 'Antenna Design',
     order: 4,
   },
   {
-    question: 'What is your pricing model?',
+    question: 'What kind of IoT solutions do you build?',
     answer:
-      'Most projects are fixed-price based on scope, agreed after the discovery call. For ongoing work or unclear scope, we can also work hourly. See the Pricing section for starting ranges.',
-    category: 'Pricing',
+      'We build IoT systems end to end: sensor and microcontroller firmware, wireless connectivity (Wi-Fi, Bluetooth, LoRa), and the cloud dashboards or apps used to monitor and control connected devices.',
+    category: 'IoT',
     order: 5,
   },
   {
-    question: 'Do you sign NDAs?',
-    answer: 'Yes, we\'re happy to sign an NDA before discussing project details if your idea is confidential.',
-    category: 'General',
+    question: 'Do you handle both the hardware and software sides of an IoT project?',
+    answer:
+      'Yes. A single IoT project with us can include PCB design, antenna design, embedded firmware, and the web or mobile dashboard that talks to the devices, so the whole system is built by one team.',
+    category: 'IoT',
     order: 6,
+  },
+  {
+    question: 'Can you work with our existing codebase, hardware design, or ongoing project?',
+    answer:
+      'Yes. For software, we start with a short code audit before making changes. For hardware, we review existing schematics, layouts, or prototypes to understand what has already been done before proposing next steps.',
+    category: 'Process',
+    order: 7,
+  },
+  {
+    question: 'What tools do you use for PCB and antenna design?',
+    answer:
+      'We use industry-standard EDA tools for schematic capture and PCB layout, along with RF simulation tools to model antenna performance before a design is prototyped.',
+    category: 'PCB Design',
+    order: 8,
+  },
+  {
+    question: 'Do you provide documentation for hardware projects?',
+    answer:
+      'Yes. Hardware engagements include schematics, layout files, and bill-of-materials documentation so the design can be manufactured, maintained, or handed off to another team.',
+    category: 'PCB Design',
+    order: 9,
+  },
+  {
+    question: 'Do you sign NDAs?',
+    answer: "Yes, we're happy to sign an NDA before discussing project details if your idea is confidential.",
+    category: 'General',
+    order: 10,
   },
 ];
 

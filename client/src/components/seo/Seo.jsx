@@ -21,7 +21,9 @@ function setMetaTag(attr, key, content) {
  * No react-helmet dependency - the site is small enough that a plain
  * useEffect writing straight to document.head is simpler and lighter.
  */
-export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '', noindex = false }) {
+const DEFAULT_IMAGE = '/logo-mark.png';
+
+export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '', noindex = false, image = DEFAULT_IMAGE }) {
   useEffect(() => {
     const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Seamless Systems. Infinite Growth.`;
     document.title = fullTitle;
@@ -38,7 +40,10 @@ export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '
 
     if (typeof window !== 'undefined') {
       const url = `${window.location.origin}${path}`;
+      const imageUrl = image.startsWith('http') ? image : `${window.location.origin}${image}`;
       setMetaTag('property', 'og:url', url);
+      setMetaTag('property', 'og:image', imageUrl);
+      setMetaTag('name', 'twitter:image', imageUrl);
 
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
@@ -48,7 +53,7 @@ export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '
       }
       canonical.setAttribute('href', url);
     }
-  }, [title, description, path, noindex]);
+  }, [title, description, path, noindex, image]);
 
   return null;
 }

@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
-import { FiGithub, FiLinkedin, FiInstagram, FiMail, FiPhone } from 'react-icons/fi';
+import { FiLinkedin, FiInstagram, FiMail, FiPhone } from 'react-icons/fi';
+import { FaXTwitter } from 'react-icons/fa6';
 import Logo from '@/components/ui/Logo';
 import { useFetchData } from '@/hooks/useFetchData';
-import { getSiteSettings } from '@/services/contentService';
+import { getSiteSettings, getServices } from '@/services/contentService';
+import { fallbackServices } from '@/data/fallbackData';
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/utils/socialLinks';
 
 // `scrollTo` (instead of a URL hash) is passed as router state so Home
 // knows which section to scroll to once it mounts, without the address
@@ -13,13 +16,6 @@ const quickLinks = [
   { label: 'Projects', href: '/projects' },
   { label: 'Process', href: '/', scrollTo: 'process' },
   { label: 'Team', href: '/', scrollTo: 'team' },
-];
-
-const serviceLinks = [
-  { label: 'Web Development', href: '/services' },
-  { label: 'Systems & Integrations', href: '/services' },
-  { label: 'Product Development', href: '/services' },
-  { label: 'UI/UX Design', href: '/services' },
 ];
 
 const resourceLinks = [
@@ -34,6 +30,13 @@ export default function Footer() {
   const { data: settings } = useFetchData(getSiteSettings, { teamSectionEnabled: true });
   const companyLinks = quickLinks.filter((l) => l.scrollTo !== 'team' || settings.teamSectionEnabled !== false);
 
+  const { data: services } = useFetchData(getServices, fallbackServices);
+  const serviceLinks = services
+    .slice()
+    .sort((a, b) => (b.isFeatured === a.isFeatured ? 0 : b.isFeatured ? 1 : -1) || (a.order ?? 0) - (b.order ?? 0))
+    .slice(0, 4)
+    .map((s) => ({ label: s.title, href: `/services/${s.slug}` }));
+
   return (
     <footer className="footer-surface">
       <div className="section-pad py-16 grid grid-cols-2 md:grid-cols-5 gap-10">
@@ -45,10 +48,10 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-3 mt-5">
             {[
-              { icon: FiGithub, href: 'https://github.com', label: 'GitHub' },
-              { icon: FiLinkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
-              { icon: FiInstagram, href: 'https://instagram.com', label: 'Instagram' },
-              { icon: FiMail, href: 'mailto:hello@wellvell.com', label: 'Email' },
+              { icon: FaXTwitter, href: SOCIAL_LINKS.twitter, label: 'Twitter' },
+              { icon: FiLinkedin, href: SOCIAL_LINKS.linkedin, label: 'LinkedIn' },
+              { icon: FiInstagram, href: SOCIAL_LINKS.instagram, label: 'Instagram' },
+              { icon: FiMail, href: `mailto:${CONTACT_EMAIL}`, label: 'Email' },
             ].map(({ icon: Icon, href, label }) => (
               <a
                 key={label}
@@ -76,8 +79,8 @@ export default function Footer() {
         <div className="flex items-center gap-5">
           <Link to="/privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-slate-300 transition-colors">Terms of Service</Link>
-          <a href="tel:+910000000000" className="flex items-center gap-1.5 hover:text-slate-300 transition-colors">
-            <FiPhone size={13} /> +91 00000 00000
+          <a href="tel:+916304114648" className="flex items-center gap-1.5 hover:text-slate-300 transition-colors">
+            <FiPhone size={13} /> +91 6304114648
           </a>
         </div>
       </div>

@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           your login session. We don't use third-party tracking cookies.
         </Section>
         <Section title="Contact">
-          Questions about this policy can be sent to hello@wellvell.com.
+          Questions about this policy can be sent to wellvell.tech@gmail.com.
         </Section>
       </div>
     </div>

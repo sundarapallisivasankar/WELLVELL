@@ -31,7 +31,7 @@ export default function ServiceCard({ service }) {
           </ul>
         )}
         <Link
-          to="/quote"
+          to={`/services/${service.slug}`}
           className="mt-5 inline-flex items-center gap-1.5 text-sm text-trace-300 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all duration-300"
         >
           Learn more <FiArrowRight size={14} />
