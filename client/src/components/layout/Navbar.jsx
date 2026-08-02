@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent } from 'framer-motion';
 import { FiMenu, FiX, FiSun, FiMoon, FiArrowUpRight } from 'react-icons/fi';
 import Logo from '@/components/ui/Logo';
 import { useTheme } from '@/context/ThemeContext';
+import { useNavVisibilityProgress } from '@/context/NavVisibilityContext';
 import { useFetchData } from '@/hooks/useFetchData';
 import { getSiteSettings } from '@/services/contentService';
 
@@ -30,6 +31,14 @@ export default function Navbar() {
 
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
+
+  const videoProgress = useNavVisibilityProgress();
+  const navOpacity = useTransform(videoProgress, [0, 0.15, 0.85, 1], [1, 0, 0, 1]);
+  const navY = useTransform(videoProgress, [0, 0.15, 0.85, 1], [0, -24, -24, 0]);
+  const [navInert, setNavInert] = useState(false);
+  useMotionValueEvent(videoProgress, 'change', (v) => {
+    setNavInert(v > 0.15 && v < 0.85);
+  });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -80,10 +89,11 @@ export default function Navbar() {
   };
 
   return (
-    <header
+    <motion.header
+      style={{ opacity: navOpacity, y: navY }}
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         scrolled ? 'nav-surface py-3' : 'bg-transparent py-5'
-      }`}
+      } ${navInert ? 'pointer-events-none' : ''}`}
     >
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-signal-500"
@@ -178,6 +188,6 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }
