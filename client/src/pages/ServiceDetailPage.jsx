@@ -63,7 +63,7 @@ export default function ServiceDetailPage() {
 
         <div className="flex items-center gap-4 mt-3">
           {Icon && (
-            <div className="h-12 w-12 flex-shrink-0 rounded-xl bg-signal-500/15 border border-white/10 flex items-center justify-center text-trace-300">
+            <div className="h-12 w-12 flex-shrink-0 rounded-2xl bg-signal-600 flex items-center justify-center text-white">
               <Icon size={21} />
             </div>
           )}

@@ -10,7 +10,7 @@ import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { submitContactRequest } from '@/services/contentService';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/utils/socialLinks';
 
-const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '910000000000';
+const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '916304114648';
 const PHONE_RE = /^\+?\d{7,15}$/;
 
 const initialForm = { name: '', email: '', phone: '', subject: '', message: '' };

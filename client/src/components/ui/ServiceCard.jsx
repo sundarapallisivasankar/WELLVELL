@@ -16,8 +16,8 @@ export default function ServiceCard({ service }) {
             Coming soon
           </span>
         )}
-        <div className="h-11 w-11 rounded-xl bg-signal-500/15 border border-white/10 flex items-center justify-center text-trace-300 mb-5">
-          <Icon size={19} />
+        <div className="h-12 w-12 rounded-2xl bg-signal-600 flex items-center justify-center text-white mb-5 transition-transform duration-300 group-hover:scale-105">
+          <Icon size={20} />
         </div>
         <h3 className="font-display text-lg font-semibold text-slate-50 mb-2">{service.title}</h3>
         <p className="text-sm text-slate-400 leading-relaxed flex-1">{service.shortDescription}</p>

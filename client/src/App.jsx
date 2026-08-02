@@ -5,6 +5,7 @@ import Footer from '@/components/layout/Footer';
 import FloatingActions from '@/components/layout/FloatingActions';
 import CookieConsent from '@/components/layout/CookieConsent';
 import IntroAnimation from '@/components/intro/IntroAnimation';
+import { NavVisibilityProvider } from '@/context/NavVisibilityContext';
 import { trackPageView } from '@/services/analyticsService';
 import { hasAnalyticsConsent } from '@/utils/cookieConsent';
 
@@ -84,33 +85,35 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {showIntro && <IntroAnimation onComplete={completeIntro} />}
+    <NavVisibilityProvider>
+      <div className="min-h-screen flex flex-col">
+        {showIntro && <IntroAnimation onComplete={completeIntro} />}
 
-      <ScrollAndHashManager />
-      <Navbar />
+        <ScrollAndHashManager />
+        <Navbar />
 
-      <main className="flex-1">
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/services/:slug" element={<ServiceDetailPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-            <Route path="/quote" element={<QuotePage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/client-portal" element={<ClientPortalPage />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
-      </main>
+        <main className="flex-1">
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/services/:slug" element={<ServiceDetailPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+              <Route path="/quote" element={<QuotePage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/client-portal" element={<ClientPortalPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </main>
 
-      <Footer />
-      <FloatingActions />
-      <CookieConsent />
-    </div>
+        <Footer />
+        <FloatingActions />
+        <CookieConsent />
+      </div>
+    </NavVisibilityProvider>
   );
 }

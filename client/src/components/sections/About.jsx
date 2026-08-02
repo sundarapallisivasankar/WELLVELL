@@ -1,11 +1,17 @@
 import { motion } from 'framer-motion';
 import SectionHeading from '@/components/ui/SectionHeading';
 import AnimatedStat from '@/components/ui/AnimatedStat';
+import ScrollVideo from '@/components/ui/ScrollVideo';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { useFetchData } from '@/hooks/useFetchData';
 import { getStats } from '@/services/contentService';
 import { fallbackStats } from '@/data/fallbackData';
+
+const ABOUT_VIDEO_SOURCES = [
+  { src: '/videos/wellvell-animation.webm', type: 'video/webm' },
+  { src: '/videos/wellvell-animation.mp4', type: 'video/mp4' },
+];
 
 const VALUES = [
   { title: 'Mission', body: 'Give growing businesses access to the same systems quality as a full-size engineering team.' },
@@ -30,6 +36,12 @@ export default function About() {
         eyebrow="About Us"
         title="A small team built for serious systems work"
         description="We're a systems-minded team who treats every project like production infrastructure — because for our clients, it is one. Seamless systems, built to grow with you."
+      />
+
+      <ScrollVideo
+        sources={ABOUT_VIDEO_SOURCES}
+        poster="/videos/wellvell-animation-poster.jpg"
+        className="max-w-5xl mx-auto mt-16"
       />
 
       <motion.div
