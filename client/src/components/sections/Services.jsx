@@ -21,7 +21,7 @@ export default function Services() {
       <SectionHeading
         eyebrow="Services"
         title="What we build"
-        description="From a single landing page to a full platform build — here's a slice of what we do. See the full list, or tell us the problem and we'll figure out the right combination."
+        description="From a single product or application to a complete connected system or platform — here's a slice of what we do. Explore our capabilities, or tell us the problem and we'll figure out the right combination."
       />
 
       {loading ? (
