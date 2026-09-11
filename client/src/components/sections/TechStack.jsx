@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
+import { fadeUp, viewportOnce } from '@/animations/variants';
 import { useFetchData } from '@/hooks/useFetchData';
 import { getTechnologies } from '@/services/contentService';
 import { fallbackTechnologies } from '@/data/fallbackData';
@@ -21,21 +21,26 @@ export default function TechStack() {
         </div>
       ) : (
         <motion.div
-          className="mt-14 max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3"
-          variants={staggerContainer(0.04)}
+          className="relative mt-14 overflow-hidden"
+          variants={fadeUp}
           initial="hidden"
           whileInView="show"
           viewport={viewportOnce}
         >
-          {technologies.map((tech) => (
-            <motion.div
-              key={tech._id || tech.name}
-              variants={fadeUp}
-              className="glass-card !p-4 flex items-center justify-center text-center hover:border-trace-400/40 hover:-translate-y-0.5 transition-all duration-300"
-            >
-              <span className="font-mono text-xs sm:text-sm text-slate-300">{tech.name}</span>
-            </motion.div>
-          ))}
+          <motion.div
+            className="flex w-max items-center gap-3 pr-3"
+            animate={{ x: ['0%', '-50%'] }}
+            transition={{ duration: 75, repeat: Infinity, ease: 'linear' }}
+          >
+            {[...technologies, ...technologies].map((tech, index) => (
+              <span
+                key={`${tech._id || tech.name}-${index}`}
+                className="shrink-0 rounded-full border border-white bg-white px-5 py-3 font-mono text-xs font-medium tracking-wide text-void-900 transition-colors duration-300 hover:border-trace-300 hover:text-trace-600"
+              >
+                {tech.name}
+              </span>
+            ))}
+          </motion.div>
         </motion.div>
       )}
     </section>

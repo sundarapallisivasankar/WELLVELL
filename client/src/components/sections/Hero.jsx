@@ -30,8 +30,8 @@ export default function Hero() {
         </motion.h1>
 
         <motion.p variants={fadeUp} className="max-w-xl text-base sm:text-lg text-slate-400 leading-relaxed">
-          We design and build the software, platforms, and digital infrastructure that let
-          growing businesses move faster — from first product to full-scale systems.
+          We design and build the software, platforms, and complete hardware systems that let
+          growing businesses move faster by bringing hardware and software together from concept to deployment.
         </motion.p>
 
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center gap-4 mt-2">
@@ -51,9 +51,6 @@ export default function Hero() {
           variants={fadeUp}
           className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 mt-10 font-mono text-xs text-slate-500"
         >
-          {['React', 'Node.js', 'MongoDB', 'AWS', 'Docker'].map((tech) => (
-            <span key={tech} className="tracking-wide">{tech}</span>
-          ))}
         </motion.div>
       </motion.div>
     </section>
