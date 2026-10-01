@@ -100,7 +100,7 @@ export default function Navbar() {
         style={{ scaleX: progress }}
       />
       <div className="section-pad flex items-center justify-between">
-        <button onClick={() => goToSection('top')} aria-label="Go to homepage">
+        <button onClick={() => goToSection('top')} aria-label="Wellvell home">
           <Logo />
         </button>
 
@@ -139,6 +139,9 @@ export default function Navbar() {
           <Link to="/contact" className="text-sm text-slate-300 hover:text-white transition-colors px-2">
             Contact
           </Link>
+          <Link to="/careers" className="text-sm text-slate-300 hover:text-white transition-colors px-2">
+            Careers
+          </Link>
           <Link to="/quote" className="btn-primary !py-2.5 !px-5 text-sm">
             Get Free Quote <FiArrowUpRight size={15} />
           </Link>
@@ -174,6 +177,7 @@ export default function Navbar() {
               <Link to="/contact" className="py-2.5 text-slate-200 hover:text-trace-300 transition-colors">
                 Contact
               </Link>
+              <Link to="/careers" className="py-2.5 text-slate-200 hover:text-trace-300 transition-colors">Careers</Link>
               <Link to="/quote" className="btn-primary justify-center mt-3">
                 Get Free Quote <FiArrowUpRight size={15} />
               </Link>

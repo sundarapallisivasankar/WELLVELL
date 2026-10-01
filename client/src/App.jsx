@@ -22,6 +22,9 @@ const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const ClientPortalPage = lazy(() => import('@/pages/ClientPortalPage'));
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'));
 const TermsPage = lazy(() => import('@/pages/TermsPage'));
+const CareersPage = lazy(() => import('@/pages/CareersPage'));
+const CareerDetailPage = lazy(() => import('@/pages/CareerDetailPage'));
+const CareerApplyPage = lazy(() => import('@/pages/CareerApplyPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 function ScrollAndHashManager() {
@@ -75,8 +78,9 @@ function RouteFallback() {
 }
 
 export default function App() {
+  const location = useLocation();
   const [showIntro, setShowIntro] = useState(() => {
-    return typeof window !== 'undefined' && !window.sessionStorage.getItem('wellvell-intro-seen');
+    return typeof window !== 'undefined' && location.pathname === '/' && !window.sessionStorage.getItem('wellvell-intro-seen');
   });
 
   const completeIntro = () => {
@@ -105,6 +109,9 @@ export default function App() {
               <Route path="/client-portal" element={<ClientPortalPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/terms" element={<TermsPage />} />
+              <Route path="/careers" element={<CareersPage />} />
+              <Route path="/careers/:slug" element={<CareerDetailPage />} />
+              <Route path="/careers/:slug/apply" element={<CareerApplyPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

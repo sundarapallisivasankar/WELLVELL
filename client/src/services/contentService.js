@@ -1,5 +1,10 @@
 import api from './api';
 
+export const getJobs = () => api.get('/hiring/jobs');
+export const getJob = (slug) => api.get(`/hiring/jobs/${slug}`);
+export const submitJobApplication = (slug, payload) => api.post(`/hiring/jobs/${slug}/apply`, payload);
+export const getApplicationCaptcha = () => api.get('/hiring/captcha');
+
 // Thin, resource-specific wrappers around the shared axios instance.
 // Every homepage section pulls its content through one of these
 // instead of hardcoding copy, so new services/projects/team members

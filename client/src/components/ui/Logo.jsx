@@ -5,7 +5,7 @@
 export default function Logo({ className = 'h-9 w-auto', showWordmark = true, wordmarkClassName = '' }) {
   return (
     <div className="flex items-center gap-2.5">
-      <img src="/logo-mark.png" alt="Wellvell" className={`${className} object-contain`} />
+      <img src="/logo-mark.png" width="746" height="348" alt="Wellvell" className={`${className} object-contain`} />
       {showWordmark && (
         <span className={`font-display font-semibold text-lg tracking-tight text-slate-50 ${wordmarkClassName}`}>
           Wellvell

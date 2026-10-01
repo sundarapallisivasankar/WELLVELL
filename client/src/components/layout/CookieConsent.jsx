@@ -38,7 +38,7 @@ export default function CookieConsent() {
               We use cookies to run this site and understand how it's used. Necessary cookies are always
               on; analytics cookies only run if you accept them.{' '}
               <Link to="/privacy" className="text-signal-400 hover:text-signal-300 underline underline-offset-2">
-                Learn more
+          Read our privacy policy
               </Link>
             </p>
             <div className="flex items-center gap-2.5 flex-shrink-0 w-full sm:w-auto">
