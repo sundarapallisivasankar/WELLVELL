@@ -5,7 +5,7 @@ import { RowSkeleton } from '@/components/ui/Skeleton';
 import { inputClass } from '@/components/ui/FormField';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { adminCreate, adminUpdate, adminDelete, adminCreateWithFile, adminUpdateWithFile } from '@/services/adminService';
-import { getIcon } from '@/utils/iconMap';
+import { getIcon, getIconLabel } from '@/utils/iconMap';
 
 function emptyFormFrom(fields) {
   const form = {};
@@ -15,18 +15,6 @@ function emptyFormFrom(fields) {
     else form[f.key] = '';
   });
   return form;
-}
-
-function IconPreview({ iconKey }) {
-  const Icon = getIcon(iconKey);
-  return (
-    <div
-      title={iconKey || 'No icon selected'}
-      className="h-11 w-11 flex-shrink-0 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-trace-300"
-    >
-      {iconKey ? <Icon size={20} /> : <span className="text-xs text-slate-600">?</span>}
-    </div>
-  );
 }
 
 function toFormValues(item, fields) {
@@ -294,21 +282,18 @@ export default function AdminResourceManager({
               )}
 
               {f.type === 'icon-select' && (
-                <div className="flex items-center gap-3">
-                  <select
-                    required={f.required}
-                    className={inputClass}
-                    value={form[f.key]}
-                    onChange={(e) => setForm((s) => ({ ...s, [f.key]: e.target.value }))}
-                  >
-                    <option value="">Select...</option>
-                    {f.options.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                  <IconPreview iconKey={form[f.key]} />
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label={f.label}>
+                  {f.options.map((option) => {
+                    const key = typeof option === 'string' ? option : option.key;
+                    const label = typeof option === 'string' ? getIconLabel(option) : option.label;
+                    const Icon = getIcon(key);
+                    const selected = form[f.key] === key;
+                    return <button key={key} type="button" role="radio" aria-checked={selected} onClick={() => setForm((state) => ({ ...state, [f.key]: key }))} className={`min-h-24 rounded-xl border p-3 text-left transition-colors ${selected ? 'border-trace-400 bg-trace-400/10 text-trace-300' : 'border-white/10 bg-white/[.025] text-slate-400 hover:border-white/25 hover:text-slate-200'}`}>
+                      <Icon size={22} />
+                      <span className="block mt-3 text-xs font-medium leading-tight">{label}</span>
+                    </button>;
+                  })}
+                  <input className="sr-only" tabIndex={-1} required={f.required} value={form[f.key]} onChange={() => {}} />
                 </div>
               )}
 
