@@ -72,7 +72,7 @@ export default function Footer() {
       <div className="trace-divider" />
 
       <div className="section-pad py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <p>&copy; {year} Wellvell. All rights reserved.</p>
+        <p>&copy; {year} Wellvell. All rights reserved. <span className="block sm:inline sm:ml-2">MSME UDYAM: UDYAM-AP-17-0087861</span></p>
         <div className="flex items-center gap-5">
           <Link to="/privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-slate-300 transition-colors">Terms of Service</Link>
