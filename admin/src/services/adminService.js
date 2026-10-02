@@ -27,6 +27,8 @@ export const previewCertificate = (data) => api.post('/hiring/admin/certificates
 export const createCertificate = (data) => api.post('/hiring/admin/certificates', data);
 export const getCertificates = () => cachedGet('/hiring/admin/certificates');
 export const getCertificatePdf = (id) => api.get(`/hiring/admin/certificates/${id}/pdf`, { responseType: 'blob' });
+export const invalidateCertificate = (id, reason) => api.post(`/hiring/admin/certificates/${id}/invalidate`, { reason });
+export const deleteCertificate = (id) => api.delete(`/hiring/admin/certificates/${id}`);
 export const sendCertificateEmail = (id, data = {}) => api.post(`/hiring/admin/certificates/${id}/send`, data);
 
 // Generic CRUD against any of the simple admin-managed resources

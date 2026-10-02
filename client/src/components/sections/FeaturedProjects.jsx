@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
 import SectionHeading from '@/components/ui/SectionHeading';
 import ProjectCard from '@/components/ui/ProjectCard';
 import { ProjectCardSkeleton } from '@/components/ui/Skeleton';
@@ -38,12 +38,15 @@ function HorizontalShowcase({ list, loading }) {
   return (
     <section ref={sectionRef} id="projects" className="relative h-[240vh] section-alt">
       <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden pt-16">
-        <div className="section-pad">
-          <SectionHeading
+        <div className="section-pad flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+          <SectionHeading align="left"
             eyebrow="Featured Work"
             title="Projects we're proud of"
             description="A mix of web platforms, internal tools, and full product builds — filterable in full on the projects page."
           />
+          <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} className="hidden lg:inline-flex items-center gap-2 self-end rounded-full border border-white/10 bg-white/[.04] px-3.5 py-2 text-xs text-slate-400" aria-label="Scroll down to explore projects horizontally">
+            <FiArrowDown className="text-trace-300 animate-bounce" aria-hidden="true" /> Scroll to explore
+          </motion.div>
         </div>
 
         <motion.div ref={trackRef} style={{ x }} className="flex gap-6 mt-14 pl-6 sm:pl-10 lg:pl-16 xl:pl-24 pr-6 w-max">

@@ -8,7 +8,10 @@ const { success, created } = require('../utils/apiResponse');
 // frontend. Relies on req.visitorId set by middleware/visitorTracking.js.
 exports.trackPageView = asyncHandler(async (req, res) => {
   const { path, title, referrer } = req.body;
-  const visitorId = req.visitorId;
+  const clientVisitorId = typeof req.body.visitorId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.body.visitorId)
+    ? req.body.visitorId
+    : null;
+  const visitorId = clientVisitorId || req.visitorId;
 
   if (!visitorId || !path) {
     res.statusCode = 400;
@@ -52,8 +55,8 @@ exports.trackPageView = asyncHandler(async (req, res) => {
 
 // GET /api/analytics/overview — admin-only
 exports.getOverview = asyncHandler(async (req, res) => {
-  const [totalVisitors, totalPageViews, topPages, quoteConversions, contactConversions] = await Promise.all([
-    Visitor.countDocuments(),
+  const [uniqueVisitors, totalPageViews, topPages, quoteConversions, contactConversions] = await Promise.all([
+    Visitor.aggregate([{ $match: { visitorId: { $exists: true, $ne: '' } } }, { $group: { _id: '$visitorId' } }, { $count: 'total' }]),
     PageView.countDocuments(),
     PageView.aggregate([
       { $group: { _id: '$path', count: { $sum: 1 } } },
@@ -65,7 +68,7 @@ exports.getOverview = asyncHandler(async (req, res) => {
   ]);
 
   success(res, 200, {
-    totalVisitors,
+    totalVisitors: uniqueVisitors[0]?.total || 0,
     totalPageViews,
     topPages: topPages.map((p) => ({ path: p._id, views: p.count })),
     quoteConversions,
@@ -78,13 +81,25 @@ exports.getVisitors = asyncHandler(async (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
 
-  const [visitors, total] = await Promise.all([
-    Visitor.find()
-      .sort('-lastSeenAt')
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Visitor.countDocuments(),
+  const [visitors, count] = await Promise.all([
+    Visitor.aggregate([
+      { $match: { visitorId: { $exists: true, $ne: '' } } },
+      { $sort: { lastSeenAt: -1 } },
+      { $group: {
+        _id: '$visitorId',
+        latest: { $first: '$$ROOT' },
+        convertedToQuote: { $max: { $cond: ['$convertedToQuote', 1, 0] } },
+        convertedToContact: { $max: { $cond: ['$convertedToContact', 1, 0] } },
+        visitCount: { $sum: '$visitCount' },
+      } },
+      { $replaceRoot: { newRoot: { $mergeObjects: ['$latest', { convertedToQuote: { $gt: ['$convertedToQuote', 0] }, convertedToContact: { $gt: ['$convertedToContact', 0] }, visitCount: '$visitCount' }] } } },
+      { $sort: { lastSeenAt: -1 } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+    ]),
+    Visitor.aggregate([{ $match: { visitorId: { $exists: true, $ne: '' } } }, { $group: { _id: '$visitorId' } }, { $count: 'total' }]),
   ]);
+  const total = count[0]?.total || 0;
 
   success(res, 200, visitors, { count: visitors.length, total, page, pages: Math.ceil(total / limit) });
 });

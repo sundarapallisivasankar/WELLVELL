@@ -332,18 +332,40 @@ exports.generateCertificate = asyncHandler(async (req, res) => {
 });
 
 exports.listCertificates = asyncHandler(async (req, res) => {
-  const data = await Certificate.find().sort({ createdAt: -1 }).limit(250).lean();
+  const data = (await Certificate.find().sort({ createdAt: -1 }).limit(250).lean()).map((certificate) => {
+    if (certificate.validUntil) return certificate;
+    const validUntil = new Date(certificate.issueDate); validUntil.setFullYear(validUntil.getFullYear() + 1);
+    return { ...certificate, validUntil };
+  });
   res.json({ success: true, data });
+});
+
+exports.invalidateCertificate = asyncHandler(async (req, res) => {
+  const certificate = await Certificate.findById(req.params.id);
+  if (!certificate) { res.status(404); throw new Error('Certificate not found.'); }
+  if (certificate.revokedAt) { res.status(409); throw new Error('Certificate is already invalidated.'); }
+  certificate.revokedAt = new Date();
+  certificate.revokedBy = req.user._id;
+  certificate.revocationReason = cleanString(req.body.reason, 500);
+  await certificate.save();
+  res.json({ success: true, message: 'Certificate invalidated.', data: certificate });
+});
+
+exports.deleteCertificate = asyncHandler(async (req, res) => {
+  const certificate = await Certificate.findByIdAndDelete(req.params.id);
+  if (!certificate) { res.status(404); throw new Error('Certificate not found.'); }
+  res.json({ success: true, message: 'Certificate record deleted.' });
 });
 
 exports.verifyCertificate = asyncHandler(async (req, res) => {
   const value = cleanString(req.params.code, 120);
   const certificate = await Certificate.findOne({ $or: [{ verificationCode: value }, { certificateNumber: value }] })
-    .select('certificateNumber type recipientName institution programTitle startDate endDate issueDate validUntil verificationCode').lean();
+    .select('certificateNumber type recipientName institution programTitle startDate endDate issueDate validUntil verificationCode revokedAt').lean();
   if (!certificate) { res.status(404); throw new Error('Certificate could not be verified.'); }
   const validUntil = certificate.validUntil || (() => { const date = new Date(certificate.issueDate); date.setFullYear(date.getFullYear() + 1); return date; })();
-  res.set('Cache-Control', 'public, max-age=300');
-  res.json({ success: true, data: { ...certificate, validUntil, status: new Date(validUntil) >= new Date() ? 'valid' : 'expired' } });
+  res.set('Cache-Control', 'no-store');
+  const status = certificate.revokedAt ? 'revoked' : new Date(validUntil) >= new Date() ? 'valid' : 'expired';
+  res.json({ success: true, data: { ...certificate, validUntil, status } });
 });
 
 exports.downloadCertificate = asyncHandler(async (req, res) => {
@@ -357,6 +379,7 @@ exports.downloadCertificate = asyncHandler(async (req, res) => {
 exports.sendCertificate = asyncHandler(async (req, res) => {
   const certificate = await Certificate.findById(req.params.id);
   if (!certificate) { res.status(404); throw new Error('Certificate not found.'); }
+  if (certificate.revokedAt) { res.status(409); throw new Error('This certificate is invalidated and cannot be sent.'); }
   const pdf = await generateCertificatePdf(certificate.toObject());
   const subject = cleanString(req.body.subject || `Your ${certificate.programTitle} certificate`, 200);
   const message = cleanString(req.body.message || `Hello ${certificate.recipientName},\n\nCongratulations and thank you for your contribution. Please find your Wellvell certificate attached.\n\nRegards,\nWellvell`, 5000);

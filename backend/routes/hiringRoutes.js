@@ -31,6 +31,8 @@ router.put('/admin/certificates/template/:type', authorizeAdmin('write'), ...upl
 router.post('/admin/certificates/preview', authorizeAdmin('write'), c.previewCertificate);
 router.post('/admin/certificates', authorizeAdmin('write'), c.generateCertificate);
 router.get('/admin/certificates', c.listCertificates);
+router.post('/admin/certificates/:id/invalidate', authorizeAdmin('write'), c.invalidateCertificate);
+router.delete('/admin/certificates/:id', authorizeAdmin('write'), c.deleteCertificate);
 router.get('/admin/certificates/:id/pdf', c.downloadCertificate);
 router.post('/admin/certificates/:id/send', authorizeAdmin('write'), c.sendCertificate);
 router.get('/admin/employees', c.listEmployees);

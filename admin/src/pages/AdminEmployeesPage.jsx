@@ -122,7 +122,11 @@ export default function AdminEmployeesPage() {
           items.map((x) => (
             <div
               key={x._id}
-              className="p-4 border-b border-white/5 flex flex-wrap gap-4 items-center"
+              role="group"
+              tabIndex={0}
+              onClick={() => edit(x)}
+              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); edit(x); } }}
+              className="p-4 border-b border-white/5 flex flex-wrap gap-4 items-center cursor-pointer hover:bg-white/[.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-trace-400/50 transition-colors"
             >
               <div className="flex-1 min-w-48">
                 <p className="font-medium">{x.name}</p>
@@ -144,7 +148,7 @@ export default function AdminEmployeesPage() {
               </span>
               <button
                 aria-label={`Edit ${x.name}`}
-                onClick={() => edit(x)}
+                onClick={(event) => { event.stopPropagation(); edit(x); }}
                 className="h-9 w-9 grid place-items-center rounded-lg border border-white/10"
               >
                 <FiEdit2 />
