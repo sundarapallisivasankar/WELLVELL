@@ -2,6 +2,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const c = require('../controllers/hiringController');
 const { protect, authorizeAdmin } = require('../middleware/auth');
+const { uploadImage } = require('../middleware/upload');
 const router = express.Router();
 
 const applicationLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, message: 'Too many application attempts. Please try again later.' } });
@@ -10,6 +11,7 @@ router.get('/jobs', c.listPublicJobs);
 router.get('/captcha', applicationLimiter, c.createCaptcha);
 router.get('/jobs/:slug', c.getPublicJob);
 router.post('/jobs/:slug/apply', applicationLimiter, c.submitApplication);
+router.get('/certificates/verify/:code', c.verifyCertificate);
 
 router.use('/admin', protect, authorizeAdmin('read'));
 router.get('/admin/dashboard', c.dashboard);
@@ -25,7 +27,7 @@ router.post('/admin/applications/:id/email', authorizeAdmin('write'), c.sendCand
 router.post('/admin/applications/:id/hire', authorizeAdmin('write'), c.hireCandidate);
 router.get('/admin/certificates/candidates', c.listCertificateCandidates);
 router.get('/admin/certificates/template/:type', c.getCertificateTemplate);
-router.put('/admin/certificates/template/:type', authorizeAdmin('write'), c.saveCertificateTemplate);
+router.put('/admin/certificates/template/:type', authorizeAdmin('write'), ...uploadImage('signature', 'signatureUrl', 'wellvell/certificates/signatures'), c.saveCertificateTemplate);
 router.post('/admin/certificates/preview', authorizeAdmin('write'), c.previewCertificate);
 router.post('/admin/certificates', authorizeAdmin('write'), c.generateCertificate);
 router.get('/admin/certificates', c.listCertificates);

@@ -17,7 +17,12 @@ export const getEmployee = (id, options) => cachedGet(`/hiring/admin/employees/$
 export const updateEmployee = (id, data) => api.put(`/hiring/admin/employees/${id}`, data);
 export const getCertificateCandidates = () => cachedGet('/hiring/admin/certificates/candidates');
 export const getCertificateTemplate = (type) => cachedGet(`/hiring/admin/certificates/template/${type}`);
-export const saveCertificateTemplate = (type, data) => api.put(`/hiring/admin/certificates/template/${type}`, data);
+export const saveCertificateTemplate = (type, data, signature) => {
+  const form = new FormData();
+  Object.entries(data).forEach(([key, value]) => form.append(key, value ?? ''));
+  if (signature) form.append('signature', signature);
+  return api.put(`/hiring/admin/certificates/template/${type}`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+};
 export const previewCertificate = (data) => api.post('/hiring/admin/certificates/preview', data, { responseType: 'blob' });
 export const createCertificate = (data) => api.post('/hiring/admin/certificates', data);
 export const getCertificates = () => cachedGet('/hiring/admin/certificates');
