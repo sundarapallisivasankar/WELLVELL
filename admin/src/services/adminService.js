@@ -15,6 +15,14 @@ export const hireApplication = (id, data) => api.post(`/hiring/admin/application
 export const getEmployees = (params, options) => cachedGet('/hiring/admin/employees', params, options);
 export const getEmployee = (id, options) => cachedGet(`/hiring/admin/employees/${id}`, undefined, options);
 export const updateEmployee = (id, data) => api.put(`/hiring/admin/employees/${id}`, data);
+export const getCertificateCandidates = () => cachedGet('/hiring/admin/certificates/candidates');
+export const getCertificateTemplate = (type) => cachedGet(`/hiring/admin/certificates/template/${type}`);
+export const saveCertificateTemplate = (type, data) => api.put(`/hiring/admin/certificates/template/${type}`, data);
+export const previewCertificate = (data) => api.post('/hiring/admin/certificates/preview', data, { responseType: 'blob' });
+export const createCertificate = (data) => api.post('/hiring/admin/certificates', data);
+export const getCertificates = () => cachedGet('/hiring/admin/certificates');
+export const getCertificatePdf = (id) => api.get(`/hiring/admin/certificates/${id}/pdf`, { responseType: 'blob' });
+export const sendCertificateEmail = (id, data = {}) => api.post(`/hiring/admin/certificates/${id}/send`, data);
 
 // Generic CRUD against any of the simple admin-managed resources
 // (services, technologies, team, testimonials, projects) - every
