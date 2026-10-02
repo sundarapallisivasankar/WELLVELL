@@ -32,6 +32,9 @@ app.use(helmet());
 // can't be combined with credentials:true per the CORS spec anyway,
 // so this also fixes a latent bug in the previous single-origin setup.
 const allowedOrigins = [process.env.CLIENT_URL, process.env.ADMIN_URL].filter(Boolean);
+if (process.env.NODE_ENV !== 'production') {
+  allowedOrigins.push('http://127.0.0.1:5173', 'http://localhost:5173', 'http://127.0.0.1:5174', 'http://localhost:5174', 'http://127.0.0.1:4173', 'http://localhost:4173');
+}
 app.use(
   cors({
     origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)),
@@ -124,6 +127,7 @@ app.use('/api/security', require('./routes/securityRoutes'));
 app.use('/api/email-templates', require('./routes/emailTemplateRoutes'));
 app.use('/api/otp', require('./routes/otpRoutes'));
 app.use('/api/settings', require('./routes/siteSettingsRoutes'));
+app.use('/api/hiring', require('./routes/hiringRoutes'));
 // Future routes (Invoice) will mount the same way once the client
 // portal needs them — the model already exists.
 

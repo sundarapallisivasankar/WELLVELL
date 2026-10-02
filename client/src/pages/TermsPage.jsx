@@ -7,7 +7,6 @@ export default function TermsPage() {
       <Seo title="Terms of Service" description="The terms and conditions that govern working with Wellvell." path="/terms" />
       <SectionHeading eyebrow="Legal" title="Terms of Service" align="left" />
       <div className="max-w-2xl mx-auto lg:mx-0 mt-10 flex flex-col gap-6 text-sm text-slate-400 leading-relaxed">
-        <p className="text-xs text-slate-600 font-mono">Template - replace with your actual terms before launch.</p>
         <Section title="Services">
           Wellvell provides web development, product design, and systems and integration
           services as agreed on a per-project basis after a quote is accepted.
@@ -27,6 +26,9 @@ export default function TermsPage() {
         <Section title="Limitation of Liability">
           We aim for reliable, well-tested work, but are not liable for indirect or consequential damages
           arising from the use of delivered software.
+        </Section>
+        <Section title="Job Applications">
+          Applicants confirm that the information they submit is accurate and permit Wellvell to use it only for recruitment. Submitting an application does not guarantee an interview or employment. Duplicate, misleading, abusive, or automated submissions may be rejected.
         </Section>
       </div>
     </div>

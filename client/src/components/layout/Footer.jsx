@@ -23,6 +23,7 @@ const resourceLinks = [
   { label: 'Request a Quote', href: '/quote' },
   { label: 'Contact', href: '/contact' },
   { label: 'Client Portal', href: '/client-portal' },
+  { label: 'Careers', href: '/careers' },
 ];
 
 export default function Footer() {
@@ -91,7 +92,7 @@ export default function Footer() {
 function FooterColumn({ title, links }) {
   return (
     <div>
-      <h4 className="font-display text-sm font-semibold text-slate-200 mb-4">{title}</h4>
+      <h2 className="font-display text-sm font-semibold text-slate-200 mb-4">{title}</h2>
       <ul className="flex flex-col gap-2.5">
         {links.map((link) => (
           <li key={link.label}>

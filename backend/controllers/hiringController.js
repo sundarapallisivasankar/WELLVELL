@@ -1,0 +1,248 @@
+const asyncHandler = require('express-async-handler');
+const crypto = require('crypto');
+const Job = require('../models/Job');
+const Application = require('../models/Application');
+const Employee = require('../models/Employee');
+const { sendEmail } = require('../services/emailService');
+
+const FINAL_DELETE_STATUSES = new Set(['rejected', 'not-selected']);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const URL_RE = /^https?:\/\/[^\s]+$/i;
+
+const cleanString = (value, max = 1000) => String(value ?? '').trim().slice(0, max);
+const list = (value, maxItems = 50, maxLength = 500) => (Array.isArray(value) ? value : [])
+  .slice(0, maxItems).map((item) => cleanString(item, maxLength)).filter(Boolean);
+const slugify = (value) => cleanString(value, 120).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function normalizeJobPayload(body) {
+  const customKeys = new Set();
+  const builtInFields = (Array.isArray(body.builtInFields) ? body.builtInFields : []).map((field, index) => ({
+    key: field.key,
+    label: cleanString(field.label, 80),
+    enabled: !!field.enabled,
+    required: !!field.enabled && !!field.required,
+    order: Number.isFinite(Number(field.order)) ? Number(field.order) : index,
+  }));
+  const customFields = (Array.isArray(body.customFields) ? body.customFields : []).slice(0, 30).map((field, index) => {
+    const key = slugify(field.key || field.label || `question-${index + 1}`);
+    if (!key || customKeys.has(key)) throw Object.assign(new Error('Every custom field must have a unique label.'), { statusCode: 400 });
+    customKeys.add(key);
+    return {
+      key, label: cleanString(field.label, 160), helpText: cleanString(field.helpText, 300), type: field.type,
+      required: !!field.required, options: list(field.options, 30, 120), order: Number(field.order) || index,
+      min: field.min === '' || field.min == null ? undefined : Number(field.min),
+      max: field.max === '' || field.max == null ? undefined : Number(field.max),
+    };
+  });
+  return {
+    title: cleanString(body.title, 120), slug: slugify(body.slug || body.title), department: cleanString(body.department, 80),
+    location: cleanString(body.location, 120), workplaceType: body.workplaceType, employmentType: body.employmentType,
+    experienceLevel: cleanString(body.experienceLevel, 100), summary: cleanString(body.summary, 320),
+    description: cleanString(body.description, 10000), responsibilities: list(body.responsibilities),
+    requiredSkills: list(body.requiredSkills, 50, 100), preferredSkills: list(body.preferredSkills, 50, 100),
+    qualifications: list(body.qualifications), benefits: list(body.benefits), compensation: cleanString(body.compensation, 200),
+    hiringProcess: list(body.hiringProcess, 20, 300), applicationDeadline: body.applicationDeadline || null,
+    status: body.status || 'draft', builtInFields, customFields,
+  };
+}
+
+exports.listPublicJobs = asyncHandler(async (req, res) => {
+  const now = new Date();
+  const jobs = await Job.find({ status: 'published', $or: [{ applicationDeadline: null }, { applicationDeadline: { $gte: now } }] })
+    .select('-builtInFields -customFields -createdBy -updatedBy').sort({ createdAt: -1 }).lean();
+  res.json({ success: true, data: jobs });
+});
+
+exports.getPublicJob = asyncHandler(async (req, res) => {
+  const job = await Job.findOne({ slug: req.params.slug, status: { $in: ['published', 'paused', 'closed'] } }).lean();
+  if (!job) { res.status(404); throw new Error('Job not found'); }
+  res.json({ success: true, data: job });
+});
+
+exports.listJobsAdmin = asyncHandler(async (req, res) => {
+  const jobs = await Job.find().sort({ createdAt: -1 }).lean();
+  res.json({ success: true, data: jobs });
+});
+
+exports.createJob = asyncHandler(async (req, res) => {
+  const job = await Job.create({ ...normalizeJobPayload(req.body), createdBy: req.user._id, updatedBy: req.user._id });
+  res.status(201).json({ success: true, data: job });
+});
+
+exports.updateJob = asyncHandler(async (req, res) => {
+  const job = await Job.findByIdAndUpdate(req.params.id, { ...normalizeJobPayload(req.body), updatedBy: req.user._id }, { new: true, runValidators: true });
+  if (!job) { res.status(404); throw new Error('Job not found'); }
+  res.json({ success: true, data: job });
+});
+
+exports.deleteJob = asyncHandler(async (req, res) => {
+  const hasApplications = await Application.exists({ job: req.params.id });
+  if (hasApplications) { res.status(409); throw new Error('Archive jobs with applications instead of deleting them.'); }
+  const job = await Job.findByIdAndDelete(req.params.id);
+  if (!job) { res.status(404); throw new Error('Job not found'); }
+  res.json({ success: true, message: 'Job deleted' });
+});
+
+const captchaSecret = () => process.env.CAPTCHA_SECRET || process.env.JWT_SECRET;
+const signCaptcha = (payload) => crypto.createHmac('sha256', captchaSecret()).update(payload).digest('base64url');
+
+exports.createCaptcha = asyncHandler(async (req, res) => {
+  const left = crypto.randomInt(2, 13);
+  const right = crypto.randomInt(1, 10);
+  const operation = crypto.randomInt(0, 2) === 0 ? '+' : '−';
+  const answer = operation === '+' ? left + right : left - right;
+  const expiresAt = Date.now() + 10 * 60 * 1000;
+  const payload = Buffer.from(JSON.stringify({ answer, expiresAt, nonce: crypto.randomBytes(12).toString('hex') })).toString('base64url');
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, data: { question: `${left} ${operation} ${right}`, token: `${payload}.${signCaptcha(payload)}`, expiresAt } });
+});
+
+function verifyCaptcha(token, submittedAnswer) {
+  if (!token || submittedAnswer === '' || submittedAnswer == null || !captchaSecret()) return false;
+  const [payload, signature] = String(token).split('.');
+  if (!payload || !signature) return false;
+  const expected = signCaptcha(payload);
+  const actualBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  if (actualBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(actualBuffer, expectedBuffer)) return false;
+  try {
+    const challenge = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return challenge.expiresAt >= Date.now() && Number(submittedAnswer) === challenge.answer;
+  } catch { return false; }
+}
+
+function validateAnswer(field, raw) {
+  const empty = raw === undefined || raw === null || raw === '' || (Array.isArray(raw) && !raw.length);
+  if (field.required && empty) throw Object.assign(new Error(`${field.label} is required.`), { statusCode: 400 });
+  if (empty) return undefined;
+  if (field.type === 'multiple-choice') {
+    const values = Array.isArray(raw) ? raw.map((v) => cleanString(v, 120)) : [];
+    if (values.some((v) => !field.options.includes(v))) throw Object.assign(new Error(`${field.label} contains an invalid choice.`), { statusCode: 400 });
+    return values;
+  }
+  if (field.type === 'single-choice' && !field.options.includes(String(raw))) throw Object.assign(new Error(`${field.label} contains an invalid choice.`), { statusCode: 400 });
+  if (field.type === 'yes-no' && !['yes', 'no'].includes(String(raw))) throw Object.assign(new Error(`${field.label} must be yes or no.`), { statusCode: 400 });
+  if (field.type === 'url' && !URL_RE.test(String(raw))) throw Object.assign(new Error(`${field.label} must be a valid URL.`), { statusCode: 400 });
+  if (field.type === 'number' && !Number.isFinite(Number(raw))) throw Object.assign(new Error(`${field.label} must be a number.`), { statusCode: 400 });
+  const value = field.type === 'number' ? Number(raw) : cleanString(raw, field.type === 'long-text' ? 4000 : 500);
+  if (typeof value === 'number' && ((field.min != null && value < field.min) || (field.max != null && value > field.max))) throw Object.assign(new Error(`${field.label} is outside the allowed range.`), { statusCode: 400 });
+  return value;
+}
+
+exports.submitApplication = asyncHandler(async (req, res) => {
+  if (req.body.website) { res.status(400); throw new Error('Unable to submit application.'); }
+  if (!verifyCaptcha(req.body.captchaToken, req.body.captchaAnswer)) { res.status(400); throw new Error('The security answer is incorrect or expired. Please try a new question.'); }
+  const job = await Job.findOne({ slug: req.params.slug });
+  const expired = job?.applicationDeadline && new Date(job.applicationDeadline) < new Date();
+  if (!job || job.status !== 'published' || expired) { res.status(409); throw new Error('This job is not accepting applications.'); }
+  const name = cleanString(req.body.name, 120);
+  const email = cleanString(req.body.email, 254).toLowerCase();
+  if (name.length < 2 || !EMAIL_RE.test(email)) { res.status(400); throw new Error('Enter a valid name and email address.'); }
+  if (req.body.consent !== true) { res.status(400); throw new Error('You must accept the Privacy Policy and Terms & Conditions.'); }
+  const provided = req.body.answers && typeof req.body.answers === 'object' ? req.body.answers : {};
+  const fields = [
+    ...job.builtInFields.filter((f) => f.enabled).map((f) => ({ ...f.toObject(), type: f.key.includes('Url') ? 'url' : 'short-text' })),
+    ...job.customFields.map((f) => f.toObject()),
+  ];
+  const answers = fields.map((field) => ({ key: field.key, label: field.label, type: field.type, value: validateAnswer(field, provided[field.key]) })).filter((answer) => answer.value !== undefined);
+  const phone = answers.find((answer) => answer.key === 'phone')?.value;
+  try {
+    const application = await Application.create({ job: job._id, jobSnapshot: { title: job.title, slug: job.slug, department: job.department }, name, email, phone, answers, consent: { accepted: true, acceptedAt: new Date(), policyVersion: '2026-10-02' }, sourceIp: req.ip, userAgent: cleanString(req.get('user-agent'), 500), activities: [{ type: 'submitted', message: 'Application submitted.' }] });
+    res.status(201).json({ success: true, data: { id: application._id }, message: 'Application submitted successfully.' });
+  } catch (error) {
+    if (error.code === 11000) { res.status(409); throw new Error('This email address has already applied for this job.'); }
+    throw error;
+  }
+});
+
+exports.listApplications = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1); const limit = Math.min(100, Math.max(10, Number(req.query.limit) || 25));
+  const filter = {};
+  if (req.query.job) filter.job = req.query.job;
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.search) { const escaped = cleanString(req.query.search, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); filter.$or = [{ name: new RegExp(escaped, 'i') }, { email: new RegExp(escaped, 'i') }]; }
+  const [data, total] = await Promise.all([
+    Application.find(filter).select('job jobSnapshot name email phone status evaluation createdAt updatedAt deleteAt').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Application.countDocuments(filter),
+  ]);
+  res.json({ success: true, data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+});
+
+exports.getApplication = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id).populate('job', 'title slug department employmentType location').populate('activities.by', 'name').lean();
+  if (!application) { res.status(404); throw new Error('Application not found'); }
+  res.json({ success: true, data: application });
+});
+
+exports.updateApplication = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id);
+  if (!application) { res.status(404); throw new Error('Application not found'); }
+  if (req.body.status) {
+    application.status = req.body.status;
+    application.deleteAt = FINAL_DELETE_STATUSES.has(req.body.status) ? new Date(Date.now() + 48 * 60 * 60 * 1000) : null;
+    application.activities.push({ type: 'status', message: `Status changed to ${req.body.status}.`, by: req.user._id });
+  }
+  if (req.body.hrNotes !== undefined) application.hrNotes = cleanString(req.body.hrNotes, 5000);
+  if (req.body.evaluation) application.evaluation = { rating: req.body.evaluation.rating || undefined, recommendation: req.body.evaluation.recommendation || '', notes: cleanString(req.body.evaluation.notes, 3000) };
+  await application.save();
+  res.json({ success: true, data: application });
+});
+
+exports.addInterview = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id);
+  if (!application) { res.status(404); throw new Error('Application not found'); }
+  application.interviews.push({ round: cleanString(req.body.round, 100), scheduledAt: req.body.scheduledAt, timezone: cleanString(req.body.timezone, 80), mode: req.body.mode, meetingLink: cleanString(req.body.meetingLink, 500), location: cleanString(req.body.location, 300), instructions: cleanString(req.body.instructions, 1500), notes: cleanString(req.body.notes, 3000), createdBy: req.user._id });
+  application.status = 'interview'; application.deleteAt = null;
+  application.activities.push({ type: 'interview', message: `Interview scheduled: ${cleanString(req.body.round, 100)}.`, by: req.user._id });
+  await application.save();
+  res.status(201).json({ success: true, data: application });
+});
+
+exports.sendCandidateEmail = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id);
+  if (!application) { res.status(404); throw new Error('Application not found'); }
+  const subject = cleanString(req.body.subject, 200); const message = cleanString(req.body.message, 10000);
+  if (!subject || !message) { res.status(400); throw new Error('Subject and message are required.'); }
+  const result = await sendEmail({ to: application.email, subject, text: message });
+  application.emailHistory.push({ subject, sentAt: new Date(), sentBy: req.user._id, success: result.sent });
+  application.activities.push({ type: 'email', message: `${result.sent ? 'Sent' : 'Attempted'} email: ${subject}`, by: req.user._id });
+  await application.save();
+  if (!result.sent) { res.status(502); throw new Error(`Email was not sent: ${result.reason}`); }
+  res.json({ success: true, message: 'Email sent.' });
+});
+
+exports.hireCandidate = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id).populate('job');
+  if (!application) { res.status(404); throw new Error('Application not found'); }
+  const existing = await Employee.findOne({ application: application._id });
+  if (existing) { res.status(409); throw new Error('An employee record already exists for this application.'); }
+  const sequence = String((await Employee.countDocuments()) + 1).padStart(4, '0');
+  const employee = await Employee.create({ employeeId: req.body.employeeId || `WV-${new Date().getFullYear()}-${sequence}`, application: application._id, name: application.name, personalEmail: application.email, phone: application.phone, jobTitle: cleanString(req.body.jobTitle || application.job.title, 120), department: cleanString(req.body.department || application.job.department, 80), employmentType: application.job.employmentType, location: cleanString(req.body.location || application.job.location, 120), manager: cleanString(req.body.manager, 120), joiningDate: req.body.joiningDate, probationEndDate: req.body.probationEndDate || null, onboarding: ['Joining documents received', 'Agreement signed', 'Company email created', 'Tools and access provisioned', 'Orientation completed'].map((label) => ({ label })), createdBy: req.user._id });
+  application.status = 'hired'; application.deleteAt = null;
+  application.activities.push({ type: 'hired', message: `Converted to employee ${employee.employeeId}.`, by: req.user._id });
+  await application.save();
+  res.status(201).json({ success: true, data: employee });
+});
+
+exports.listEmployees = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1); const limit = Math.min(100, Math.max(10, Number(req.query.limit) || 25));
+  const filter = req.query.status ? { status: req.query.status } : {};
+  const [data, total] = await Promise.all([Employee.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(), Employee.countDocuments(filter)]);
+  res.json({ success: true, data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+});
+
+exports.updateEmployee = asyncHandler(async (req, res) => {
+  const allowed = ['workEmail', 'manager', 'joiningDate', 'probationEndDate', 'status', 'notes', 'onboarding', 'location', 'jobTitle', 'department'];
+  const updates = Object.fromEntries(Object.entries(req.body).filter(([key]) => allowed.includes(key)));
+  const employee = await Employee.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
+  if (!employee) { res.status(404); throw new Error('Employee not found'); }
+  res.json({ success: true, data: employee });
+});
+
+exports.dashboard = asyncHandler(async (req, res) => {
+  const [activeJobs, applications, stages, upcomingInterviews, employees] = await Promise.all([
+    Job.countDocuments({ status: 'published' }), Application.countDocuments(), Application.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    Application.countDocuments({ 'interviews.scheduledAt': { $gte: new Date() }, status: 'interview' }), Employee.countDocuments({ status: { $in: ['preboarding', 'active'] } }),
+  ]);
+  res.json({ success: true, data: { activeJobs, applications, upcomingInterviews, employees, stages: Object.fromEntries(stages.map((s) => [s._id, s.count])) } });
+});

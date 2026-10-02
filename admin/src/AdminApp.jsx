@@ -15,6 +15,10 @@ import AdminEmailTemplatesPage from '@/pages/AdminEmailTemplatesPage';
 import AdminAnalyticsPage from '@/pages/AdminAnalyticsPage';
 import AdminSecurityPage from '@/pages/AdminSecurityPage';
 import AdminsManagementPage from '@/pages/AdminsManagementPage';
+import AdminHiringPage from '@/pages/AdminHiringPage';
+import AdminJobsPage from '@/pages/AdminJobsPage';
+import AdminApplicationsPage from '@/pages/AdminApplicationsPage';
+import AdminEmployeesPage from '@/pages/AdminEmployeesPage';
 
 // This IS the whole app now - no /admin prefix needed (that only made
 // sense when this was mounted inside the public site's router).
@@ -41,6 +45,10 @@ export default function AdminApp() {
                 <Route path="/notifications" element={<AdminNotificationsPage />} />
                 <Route path="/analytics" element={<AdminAnalyticsPage />} />
                 <Route path="/security" element={<AdminSecurityPage />} />
+                <Route path="/hiring" element={<AdminHiringPage />} />
+                <Route path="/hiring/jobs" element={<AdminJobsPage />} />
+                <Route path="/hiring/applications" element={<AdminApplicationsPage />} />
+                <Route path="/hiring/employees" element={<AdminEmployeesPage />} />
                 <Route
                   path="/admins"
                   element={

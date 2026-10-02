@@ -7,7 +7,6 @@ export default function PrivacyPage() {
       <Seo title="Privacy Policy" description="How Wellvell collects, uses, and protects the information you share with us." path="/privacy" />
       <SectionHeading eyebrow="Legal" title="Privacy Policy" align="left" />
       <div className="max-w-2xl mx-auto lg:mx-0 mt-10 flex flex-col gap-6 text-sm text-slate-400 leading-relaxed">
-        <p className="text-xs text-slate-600 font-mono">Template - replace with your actual policy before launch.</p>
         <Section title="Information We Collect">
           When you submit a quote request or contact form, we collect the details you provide - name, email,
           phone number, and project information - solely to respond to your inquiry.
@@ -19,6 +18,9 @@ export default function PrivacyPage() {
         <Section title="Data Storage">
           Submitted data is stored securely in our database and retained only as long as needed to serve you
           or as required by law.
+        </Section>
+        <Section title="Recruitment Data">
+          Job application information is used only to assess and communicate about employment opportunities at Wellvell. We do not sell or share applicant data outside the hiring process. If an applicant is marked rejected or not selected, their personal application data is scheduled for deletion after 48 hours. Useful details for hired candidates may be transferred to an internal employee record.
         </Section>
         <Section title="Cookies">
           We use minimal local storage to remember your theme preference and, if you use the client portal,
