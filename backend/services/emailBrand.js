@@ -80,6 +80,7 @@ const renderBrandedEmail = (template, data = {}) => {
               <td style="padding:28px 36px 32px 36px;border-top:1px solid ${BRAND.paper100};margin-top:24px;">
                 <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:${BRAND.slate500};">
                   Wellvell &mdash; Software &amp; Hardware Solutions<br/>
+                  MSME UDYAM Registration: UDYAM-AP-17-0087861<br/>
                   This is a transactional email regarding your request with Wellvell.
                 </p>
               </td>

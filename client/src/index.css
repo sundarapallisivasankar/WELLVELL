@@ -196,15 +196,24 @@
   .service-card {
     min-height: 31rem;
   }
-  .project-card, .service-card { box-shadow: 0 24px 70px -42px rgba(0,0,0,.9); }
-  .project-card:hover, .service-card:hover { box-shadow: 0 30px 80px -42px rgba(45,212,192,.28); }
+  .project-card { @apply border-0 bg-transparent; box-shadow: none; }
+  .project-card-media { box-shadow: 0 24px 65px -35px rgba(0,0,0,.9); }
+  .project-card-panel { background: rgba(14,18,20,.82); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 22px 55px -32px rgba(0,0,0,.95); backdrop-filter: blur(20px) saturate(135%); }
+  .project-card-panel::before { content: ""; @apply absolute inset-x-6 top-0 h-px; background: linear-gradient(90deg, transparent, rgba(127,230,217,.7), transparent); }
+  .project-card-arrow { @apply border border-white/10 bg-white/[.05] text-trace-300; }
+  .service-card { box-shadow: 0 24px 70px -42px rgba(0,0,0,.9); }
+  .project-card:hover .project-card-media, .service-card:hover { box-shadow: 0 30px 80px -42px rgba(45,212,192,.28); }
+  html.light .project-card-panel { background: rgba(255,255,255,.84); border-color: rgba(22,25,27,.08); box-shadow: 0 24px 50px -32px rgba(22,25,27,.28); }
+  html.light .project-card-panel h3 { color: var(--color-ink-900); }
+  html.light .project-card-panel p { color: var(--color-ink-700); }
+  html.light .project-card-arrow { background: rgba(14,143,99,.08); border-color: rgba(14,143,99,.16); color: var(--color-circuit-600); }
   .project-editorial-grid {
     @apply grid gap-6 md:grid-cols-2 lg:grid-cols-3;
   }
   .project-editorial-grid .project-featured {
     @apply md:col-span-2 lg:col-span-2 lg:row-span-2;
   }
-  .project-editorial-grid .project-featured .project-card > div:first-child {
+  .project-editorial-grid .project-featured .project-card-media {
     @apply lg:aspect-[16/10];
   }
   .testimonial-card {

@@ -75,6 +75,11 @@ export default function AdminHiringPage() {
             "Manage performance, projects, documents and onboarding.",
             "/hiring/employees",
           ],
+          [
+            "Certificates",
+            "Onboard ambassadors, create branded PDFs and send them by email.",
+            "/hiring/certificates",
+          ],
         ].map(([title, desc, to]) => (
           <Link key={title} to={to} className="spot-card p-6 group">
             <h2 className="text-lg font-semibold group-hover:text-trace-300">
