@@ -25,6 +25,7 @@ const TermsPage = lazy(() => import('@/pages/TermsPage'));
 const CareersPage = lazy(() => import('@/pages/CareersPage'));
 const CareerDetailPage = lazy(() => import('@/pages/CareerDetailPage'));
 const CareerApplyPage = lazy(() => import('@/pages/CareerApplyPage'));
+const CertificateVerifyPage = lazy(() => import('@/pages/CertificateVerifyPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 function ScrollAndHashManager() {
@@ -112,6 +113,7 @@ export default function App() {
               <Route path="/careers" element={<CareersPage />} />
               <Route path="/careers/:slug" element={<CareerDetailPage />} />
               <Route path="/careers/:slug/apply" element={<CareerApplyPage />} />
+              <Route path="/certificates/verify/:code" element={<CertificateVerifyPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

@@ -20,9 +20,18 @@ const DEFAULT_CERTIFICATE = {
   type: 'campus-ambassador', name: 'Campus Ambassador Certificate', heading: 'Certificate of Appreciation',
   introText: 'This certificate is proudly presented to',
   achievementText: 'for successfully serving as a Campus Ambassador for {{program}} and demonstrating initiative, professionalism, and meaningful contribution to the Wellvell community.',
-  signatoryName: 'Authorized Signatory', signatoryTitle: 'Wellvell', accentColor: '#12968f',
+  signatoryName: 'Authorized Signatory', signatoryTitle: 'Wellvell', signatureUrl: '',
+  brandLine: 'SEAMLESS SYSTEMS · INFINITE GROWTH', footerText: 'Issued by Wellvell',
+  accentColor: '#12968f', secondaryColor: '#075c40', backgroundColor: '#fbfcf8', titleColor: '#15251f', curveStyle: 'soft-waves',
 };
-const normalizeCertificateTemplate = (body, type) => ({ type, name: cleanString(body.name, 120), heading: cleanString(body.heading, 120), introText: cleanString(body.introText, 300), achievementText: cleanString(body.achievementText, 800), signatoryName: cleanString(body.signatoryName, 120), signatoryTitle: cleanString(body.signatoryTitle, 120), accentColor: /^#[0-9a-fA-F]{6}$/.test(body.accentColor || '') ? body.accentColor : '#12968f' });
+const color = (value, fallback) => /^#[0-9a-fA-F]{6}$/.test(value || '') ? value : fallback;
+const normalizeCertificateTemplate = (body, type) => ({
+  type, name: cleanString(body.name, 120), heading: cleanString(body.heading, 120), introText: cleanString(body.introText, 300), achievementText: cleanString(body.achievementText, 800),
+  signatoryName: cleanString(body.signatoryName, 120), signatoryTitle: cleanString(body.signatoryTitle, 120), signatureUrl: cleanString(body.signatureUrl, 1000),
+  brandLine: cleanString(body.brandLine, 160), footerText: cleanString(body.footerText, 240), accentColor: color(body.accentColor, '#12968f'),
+  secondaryColor: color(body.secondaryColor, '#075c40'), backgroundColor: color(body.backgroundColor, '#fbfcf8'), titleColor: color(body.titleColor, '#15251f'),
+  curveStyle: ['soft-waves', 'minimal-arcs'].includes(body.curveStyle) ? body.curveStyle : 'soft-waves',
+});
 const certificateSequence = async (type) => `WV-${type === 'campus-ambassador' ? 'CA' : 'INT'}-${new Date().getFullYear()}-${String((await Certificate.countDocuments({ type })) + 1).padStart(4, '0')}`;
 const findInstitution = (application) => application.answers.find((answer) => /college|institution|university/i.test(`${answer.key} ${answer.label}`))?.value || '';
 
@@ -295,12 +304,16 @@ async function buildCertificatePayload(body, userId, preview = false) {
   if (!application) throw Object.assign(new Error('Candidate application not found.'), { statusCode: 404 });
   const stored = await CertificateTemplate.findOne({ type }).lean();
   const content = body.template ? normalizeCertificateTemplate(body.template, type) : (stored || { ...DEFAULT_CERTIFICATE, type });
+  const issueDate = body.issueDate ? new Date(body.issueDate) : new Date();
+  if (Number.isNaN(issueDate.getTime())) throw Object.assign(new Error('Enter a valid issue date.'), { statusCode: 400 });
+  const validUntil = new Date(issueDate); validUntil.setFullYear(validUntil.getFullYear() + 1);
   return {
     certificateNumber: preview ? 'WV-PREVIEW-0000' : await certificateSequence(type), type, application: application._id,
+    verificationCode: preview ? 'preview' : crypto.randomBytes(18).toString('base64url'),
     recipientName: application.name, recipientEmail: application.email,
     institution: cleanString(body.institution || findInstitution(application), 200),
     programTitle: cleanString(body.programTitle || application.jobSnapshot?.title || 'Campus Ambassador Program', 160),
-    startDate: body.startDate || null, endDate: body.endDate || null, issueDate: body.issueDate || new Date(),
+    startDate: body.startDate || null, endDate: body.endDate || null, issueDate, validUntil,
     contentSnapshot: content, createdBy: userId,
   };
 }
@@ -321,6 +334,16 @@ exports.generateCertificate = asyncHandler(async (req, res) => {
 exports.listCertificates = asyncHandler(async (req, res) => {
   const data = await Certificate.find().sort({ createdAt: -1 }).limit(250).lean();
   res.json({ success: true, data });
+});
+
+exports.verifyCertificate = asyncHandler(async (req, res) => {
+  const value = cleanString(req.params.code, 120);
+  const certificate = await Certificate.findOne({ $or: [{ verificationCode: value }, { certificateNumber: value }] })
+    .select('certificateNumber type recipientName institution programTitle startDate endDate issueDate validUntil verificationCode').lean();
+  if (!certificate) { res.status(404); throw new Error('Certificate could not be verified.'); }
+  const validUntil = certificate.validUntil || (() => { const date = new Date(certificate.issueDate); date.setFullYear(date.getFullYear() + 1); return date; })();
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({ success: true, data: { ...certificate, validUntil, status: new Date(validUntil) >= new Date() ? 'valid' : 'expired' } });
 });
 
 exports.downloadCertificate = asyncHandler(async (req, res) => {
