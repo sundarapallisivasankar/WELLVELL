@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { FiArrowUpRight } from 'react-icons/fi';
 import GlassCard from '@/components/ui/GlassCard';
 import { fadeUp } from '@/animations/variants';
 
@@ -28,7 +29,7 @@ export default function ProjectCard({ project }) {
           <div className="project-card-panel relative z-10 mx-4 -mt-14 p-5 sm:p-6 rounded-2xl">
             <div className="flex items-start justify-between gap-4"><h3 className="font-display text-xl font-semibold text-slate-50 mb-3 group-hover:text-trace-300 transition-colors">
               {project.title}
-            </h3><span className="project-card-arrow grid place-items-center h-9 w-9 rounded-full flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1">↗</span></div>
+            </h3><span className="project-card-arrow grid place-items-center h-9 w-9 rounded-full flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true"><FiArrowUpRight size={17} strokeWidth={2} /></span></div>
             <p className="text-sm text-slate-400 leading-relaxed line-clamp-2">{project.description}</p>
 
             {project.techStack?.length > 0 && (
