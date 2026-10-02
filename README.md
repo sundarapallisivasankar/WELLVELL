@@ -1,4 +1,4 @@
-# Wellvell — "Seamless Systems. Infinite Growth." Website
+# Wellvell — "Seamless Systems. Infinite Growth."
 
 A production-ready MERN stack website for Wellvell, rebranded from an earlier template build.
 Covers web development, product design, and systems/integration services out of the box.
