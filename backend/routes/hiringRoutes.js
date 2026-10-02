@@ -24,6 +24,7 @@ router.post('/admin/applications/:id/interviews', authorizeAdmin('write'), c.add
 router.post('/admin/applications/:id/email', authorizeAdmin('write'), c.sendCandidateEmail);
 router.post('/admin/applications/:id/hire', authorizeAdmin('write'), c.hireCandidate);
 router.get('/admin/employees', c.listEmployees);
+router.get('/admin/employees/:id', c.getEmployee);
 router.put('/admin/employees/:id', authorizeAdmin('write'), c.updateEmployee);
 
 module.exports = router;

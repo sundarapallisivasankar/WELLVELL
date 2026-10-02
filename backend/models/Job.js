@@ -1,11 +1,12 @@
 const mongoose = require('mongoose');
 
-const BUILTIN_KEYS = ['phone', 'location', 'organization', 'qualification', 'graduationYear', 'experience', 'currentRole', 'skills', 'linkedinUrl', 'portfolioUrl', 'availability', 'compensation'];
+const BUILTIN_KEYS = ['phone', 'location', 'organization', 'qualification', 'graduationYear', 'experience', 'currentRole', 'skills', 'linkedinUrl', 'githubUrl', 'portfolioUrl', 'availability', 'compensation'];
 const FIELD_TYPES = ['short-text', 'long-text', 'yes-no', 'single-choice', 'multiple-choice', 'date', 'number', 'url'];
 
 const builtInFieldSchema = new mongoose.Schema({
   key: { type: String, enum: BUILTIN_KEYS, required: true },
   label: { type: String, required: true, trim: true, maxlength: 80 },
+  placeholder: { type: String, trim: true, maxlength: 160 },
   enabled: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
   order: { type: Number, default: 0 },
@@ -15,6 +16,7 @@ const customFieldSchema = new mongoose.Schema({
   key: { type: String, required: true, trim: true, maxlength: 80 },
   label: { type: String, required: true, trim: true, maxlength: 160 },
   helpText: { type: String, trim: true, maxlength: 300 },
+  placeholder: { type: String, trim: true, maxlength: 160 },
   type: { type: String, enum: FIELD_TYPES, required: true },
   required: { type: Boolean, default: false },
   options: [{ type: String, trim: true, maxlength: 120 }],
@@ -54,4 +56,3 @@ jobSchema.index({ department: 1, employmentType: 1, workplaceType: 1 });
 module.exports = mongoose.model('Job', jobSchema);
 module.exports.BUILTIN_KEYS = BUILTIN_KEYS;
 module.exports.FIELD_TYPES = FIELD_TYPES;
-
