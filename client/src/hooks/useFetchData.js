@@ -24,10 +24,10 @@ function requestOnce(serviceFn, params, cacheKey) {
  * This keeps the site fully presentable out of the box while still
  * preferring real data the moment the API is available.
  */
-export function useFetchData(serviceFn, fallback, params) {
+export function useFetchData(serviceFn, fallback, params, options = {}) {
   const cacheKey = `${serviceFn.name}:${JSON.stringify(params || {})}`;
   const cached = responseCache.get(cacheKey)?.value;
-  const [data, setData] = useState(() => cached?.data ?? cached ?? fallback);
+  const [data, setData] = useState(() => cached?.data ?? cached ?? (options.deferFallback ? [] : fallback));
   const [loading, setLoading] = useState(!cached);
   const [isLive, setIsLive] = useState(false);
   const paramsKey = JSON.stringify(params || {});
@@ -46,7 +46,10 @@ export function useFetchData(serviceFn, fallback, params) {
         }
       })
       .catch(() => {
-        if (mounted) setIsLive(false);
+        if (mounted) {
+          setData(fallback);
+          setIsLive(false);
+        }
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -56,7 +59,7 @@ export function useFetchData(serviceFn, fallback, params) {
       mounted = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramsKey, cacheKey]);
+  }, [paramsKey, cacheKey, options.deferFallback]);
 
   return { data, loading, isLive };
 }
