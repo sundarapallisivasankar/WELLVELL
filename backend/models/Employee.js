@@ -1,5 +1,37 @@
 const mongoose = require('mongoose');
 
+const projectSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 160 },
+  client: { type: String, trim: true, maxlength: 160 },
+  role: { type: String, trim: true, maxlength: 120 },
+  status: { type: String, enum: ['planned', 'active', 'completed', 'paused'], default: 'active' },
+  startedAt: Date,
+  completedAt: Date,
+  contribution: { type: String, trim: true, maxlength: 1500 },
+  score: { type: Number, min: 0, max: 100 },
+}, { timestamps: true });
+
+const reviewSchema = new mongoose.Schema({
+  period: { type: String, required: true, trim: true, maxlength: 80 },
+  performanceScore: { type: Number, required: true, min: 0, max: 100 },
+  behaviourScore: { type: Number, min: 0, max: 100 },
+  communicationScore: { type: Number, min: 0, max: 100 },
+  strengths: { type: String, trim: true, maxlength: 2000 },
+  improvements: { type: String, trim: true, maxlength: 2000 },
+  notes: { type: String, trim: true, maxlength: 3000 },
+  reviewedAt: { type: Date, default: Date.now },
+  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+}, { timestamps: true });
+
+const documentSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 160 },
+  type: { type: String, trim: true, maxlength: 80 },
+  url: { type: String, required: true, trim: true, maxlength: 1000, validate: { validator: (value) => { try { return new URL(value).protocol === 'https:'; } catch { return false; } }, message: 'Document URL must be a valid HTTPS URL' } },
+  publicId: { type: String, trim: true },
+  expiresAt: Date,
+  addedAt: { type: Date, default: Date.now },
+}, { timestamps: true });
+
 const employeeSchema = new mongoose.Schema({
   employeeId: { type: String, required: true, unique: true, uppercase: true, trim: true },
   application: { type: mongoose.Schema.Types.ObjectId, ref: 'Application' },
@@ -16,11 +48,18 @@ const employeeSchema = new mongoose.Schema({
   probationEndDate: Date,
   status: { type: String, enum: ['preboarding', 'active', 'on-leave', 'exited'], default: 'preboarding', index: true },
   onboarding: [{ label: { type: String, required: true }, completed: { type: Boolean, default: false }, completedAt: Date }],
+  skills: [{ type: String, trim: true, maxlength: 100 }],
+  overallScore: { type: Number, min: 0, max: 100, default: 0 },
+  behaviourSummary: { type: String, trim: true, maxlength: 3000 },
+  projects: { type: [projectSchema], default: [] },
+  performanceReviews: { type: [reviewSchema], default: [] },
+  documents: { type: [documentSchema], default: [] },
   notes: { type: String, trim: true, maxlength: 5000 },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true });
 
 employeeSchema.index({ status: 1, joiningDate: -1 });
+employeeSchema.index({ status: 1, overallScore: -1 });
 employeeSchema.index({ name: 'text', personalEmail: 'text', employeeId: 'text' });
 
 module.exports = mongoose.model('Employee', employeeSchema);

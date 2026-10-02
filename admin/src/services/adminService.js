@@ -1,17 +1,19 @@
 import api from './api';
+import { cachedGet } from './api';
 
-export const getHiringDashboard = () => api.get('/hiring/admin/dashboard');
-export const getHiringJobs = () => api.get('/hiring/admin/jobs');
+export const getHiringDashboard = (options) => cachedGet('/hiring/admin/dashboard', undefined, options);
+export const getHiringJobs = (options) => cachedGet('/hiring/admin/jobs', undefined, options);
 export const createHiringJob = (data) => api.post('/hiring/admin/jobs', data);
 export const updateHiringJob = (id, data) => api.put(`/hiring/admin/jobs/${id}`, data);
 export const deleteHiringJob = (id) => api.delete(`/hiring/admin/jobs/${id}`);
-export const getApplications = (params) => api.get('/hiring/admin/applications', { params });
-export const getApplication = (id) => api.get(`/hiring/admin/applications/${id}`);
+export const getApplications = (params, options) => cachedGet('/hiring/admin/applications', params, options);
+export const getApplication = (id, options) => cachedGet(`/hiring/admin/applications/${id}`, undefined, options);
 export const updateApplication = (id, data) => api.put(`/hiring/admin/applications/${id}`, data);
 export const addApplicationInterview = (id, data) => api.post(`/hiring/admin/applications/${id}/interviews`, data);
 export const sendApplicationEmail = (id, data) => api.post(`/hiring/admin/applications/${id}/email`, data);
 export const hireApplication = (id, data) => api.post(`/hiring/admin/applications/${id}/hire`, data);
-export const getEmployees = (params) => api.get('/hiring/admin/employees', { params });
+export const getEmployees = (params, options) => cachedGet('/hiring/admin/employees', params, options);
+export const getEmployee = (id, options) => cachedGet(`/hiring/admin/employees/${id}`, undefined, options);
 export const updateEmployee = (id, data) => api.put(`/hiring/admin/employees/${id}`, data);
 
 // Generic CRUD against any of the simple admin-managed resources
