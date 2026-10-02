@@ -11,9 +11,9 @@ import { fallbackTestimonials } from '@/data/fallbackData';
 // lockstep - closer to a brick wall than a synced carousel.
 const COLUMN_DURATIONS = [34, 42, 38];
 
-function TestimonialCard({ testimonial }) {
+function TestimonialCard({ testimonial, clone = false }) {
   return (
-    <GlassCard as="div" interactive={false} hoverTrace={false} className="p-6">
+    <GlassCard as="article" interactive={false} hoverTrace={false} className="p-6 testimonial-card" aria-hidden={clone || undefined}>
       <div className="flex gap-1 mb-4">
         {Array.from({ length: 5 }).map((_, i) => (
           <FiStar key={i} size={13} className={i < testimonial.rating ? 'text-trace-400 fill-trace-400' : 'text-slate-700'} />
@@ -49,7 +49,7 @@ function TestimonialColumn({ items, duration }) {
         style={{ animationDuration: `${duration}s` }}
       >
         {doubled.map((t, i) => (
-          <TestimonialCard key={`${t._id}-${i}`} testimonial={t} />
+          <TestimonialCard key={`${t._id || t.clientName}-${i}`} testimonial={t} clone={i >= items.length} />
         ))}
       </div>
     </div>
@@ -59,34 +59,41 @@ function TestimonialColumn({ items, duration }) {
 export default function Testimonials() {
   const { data: testimonials, loading } = useFetchData(getTestimonials, fallbackTestimonials);
   if (!loading && testimonials.length === 0) return null;
+  const useAnimatedColumns = testimonials.length >= 6;
 
-  // Rotate the same set into three differently-ordered columns so
-  // each one feels distinct rather than repeating in sync.
+  // Partition reviews between columns. Each review appears in one
+  // visible column only; TestimonialColumn creates its own hidden clone
+  // solely to make the CSS loop seamless.
   const columns = loading
     ? []
-    : [0, 1, 2].map((offset) => {
-        const rotated = [...testimonials.slice(offset), ...testimonials.slice(0, offset)];
-        return rotated.length >= 3 ? rotated : [...rotated, ...rotated];
-      });
+    : [0, 1, 2]
+        .map((column) => testimonials.filter((_, index) => index % 3 === column))
+        .filter((column) => column.length > 0);
 
   return (
     <section id="testimonials" className="section-pad py-24 lg:py-32 overflow-hidden">
       <SectionHeading eyebrow="Client Words" title="What clients say after we ship" />
 
       {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-14 max-w-5xl mx-auto">
+        <div className={`grid gap-5 mt-14 max-w-6xl mx-auto ${columns.length > 1 ? 'sm:grid-cols-2' : ''} ${columns.length > 2 ? 'lg:grid-cols-3' : ''}`}>
           {Array.from({ length: 3 }).map((_, i) => (
             <CardSkeleton key={i} />
           ))}
         </div>
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-14 max-w-5xl mx-auto">
+      ) : useAnimatedColumns ? (
+        <div className={`grid gap-5 mt-14 max-w-6xl mx-auto ${columns.length > 1 ? 'sm:grid-cols-2' : ''} ${columns.length > 2 ? 'lg:grid-cols-3' : ''}`}>
           {columns.map((items, i) => (
             <TestimonialColumn
               key={i}
               items={items}
               duration={COLUMN_DURATIONS[i % COLUMN_DURATIONS.length]}
             />
+          ))}
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-5 mt-14 max-w-5xl mx-auto">
+          {testimonials.map((testimonial) => (
+            <TestimonialCard key={testimonial._id || `${testimonial.clientName}-${testimonial.review}`} testimonial={testimonial} />
           ))}
         </div>
       )}
