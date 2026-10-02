@@ -3,7 +3,10 @@ const crypto = require('crypto');
 const Job = require('../models/Job');
 const Application = require('../models/Application');
 const Employee = require('../models/Employee');
+const Certificate = require('../models/Certificate');
+const CertificateTemplate = require('../models/CertificateTemplate');
 const { sendEmail } = require('../services/emailService');
+const { generateCertificatePdf } = require('../services/certificateService');
 
 const FINAL_DELETE_STATUSES = new Set(['rejected', 'not-selected']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,6 +15,16 @@ const cleanString = (value, max = 1000) => String(value ?? '').trim().slice(0, m
 const list = (value, maxItems = 50, maxLength = 500) => (Array.isArray(value) ? value : [])
   .slice(0, maxItems).map((item) => cleanString(item, maxLength)).filter(Boolean);
 const slugify = (value) => cleanString(value, 120).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const CERTIFICATE_TYPES = new Set(['campus-ambassador', 'internship']);
+const DEFAULT_CERTIFICATE = {
+  type: 'campus-ambassador', name: 'Campus Ambassador Certificate', heading: 'Certificate of Appreciation',
+  introText: 'This certificate is proudly presented to',
+  achievementText: 'for successfully serving as a Campus Ambassador for {{program}} and demonstrating initiative, professionalism, and meaningful contribution to the Wellvell community.',
+  signatoryName: 'Authorized Signatory', signatoryTitle: 'Wellvell', accentColor: '#12968f',
+};
+const normalizeCertificateTemplate = (body, type) => ({ type, name: cleanString(body.name, 120), heading: cleanString(body.heading, 120), introText: cleanString(body.introText, 300), achievementText: cleanString(body.achievementText, 800), signatoryName: cleanString(body.signatoryName, 120), signatoryTitle: cleanString(body.signatoryTitle, 120), accentColor: /^#[0-9a-fA-F]{6}$/.test(body.accentColor || '') ? body.accentColor : '#12968f' });
+const certificateSequence = async (type) => `WV-${type === 'campus-ambassador' ? 'CA' : 'INT'}-${new Date().getFullYear()}-${String((await Certificate.countDocuments({ type })) + 1).padStart(4, '0')}`;
+const findInstitution = (application) => application.answers.find((answer) => /college|institution|university/i.test(`${answer.key} ${answer.label}`))?.value || '';
 
 function normalizeJobPayload(body) {
   const customKeys = new Set();
@@ -250,6 +263,85 @@ exports.updateEmployee = asyncHandler(async (req, res) => {
   const employee = await Employee.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
   if (!employee) { res.status(404); throw new Error('Employee not found'); }
   res.json({ success: true, data: employee });
+});
+
+exports.listCertificateCandidates = asyncHandler(async (req, res) => {
+  const applications = await Application.find({ status: { $in: ['selected', 'hired'] } })
+    .select('name email answers jobSnapshot status').sort({ updatedAt: -1 }).lean();
+  res.json({ success: true, data: applications.map((application) => ({
+    _id: application._id, name: application.name, email: application.email, status: application.status,
+    jobTitle: application.jobSnapshot?.title, institution: findInstitution(application),
+  })) });
+});
+
+exports.getCertificateTemplate = asyncHandler(async (req, res) => {
+  const type = CERTIFICATE_TYPES.has(req.params.type) ? req.params.type : 'campus-ambassador';
+  const template = await CertificateTemplate.findOne({ type }).lean();
+  res.json({ success: true, data: template || { ...DEFAULT_CERTIFICATE, type, name: type === 'internship' ? 'Internship Certificate' : DEFAULT_CERTIFICATE.name } });
+});
+
+exports.saveCertificateTemplate = asyncHandler(async (req, res) => {
+  const type = req.params.type;
+  if (!CERTIFICATE_TYPES.has(type)) { res.status(400); throw new Error('Unsupported certificate type.'); }
+  const data = normalizeCertificateTemplate(req.body, type);
+  if (!data.name || !data.heading || !data.introText || !data.achievementText || !data.signatoryName || !data.signatoryTitle) { res.status(400); throw new Error('Complete every certificate content field.'); }
+  const template = await CertificateTemplate.findOneAndUpdate({ type }, { ...data, updatedBy: req.user._id }, { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true });
+  res.json({ success: true, data: template });
+});
+
+async function buildCertificatePayload(body, userId, preview = false) {
+  const type = CERTIFICATE_TYPES.has(body.type) ? body.type : 'campus-ambassador';
+  const application = await Application.findById(body.applicationId).lean();
+  if (!application) throw Object.assign(new Error('Candidate application not found.'), { statusCode: 404 });
+  const stored = await CertificateTemplate.findOne({ type }).lean();
+  const content = body.template ? normalizeCertificateTemplate(body.template, type) : (stored || { ...DEFAULT_CERTIFICATE, type });
+  return {
+    certificateNumber: preview ? 'WV-PREVIEW-0000' : await certificateSequence(type), type, application: application._id,
+    recipientName: application.name, recipientEmail: application.email,
+    institution: cleanString(body.institution || findInstitution(application), 200),
+    programTitle: cleanString(body.programTitle || application.jobSnapshot?.title || 'Campus Ambassador Program', 160),
+    startDate: body.startDate || null, endDate: body.endDate || null, issueDate: body.issueDate || new Date(),
+    contentSnapshot: content, createdBy: userId,
+  };
+}
+
+exports.previewCertificate = asyncHandler(async (req, res) => {
+  const payload = await buildCertificatePayload(req.body, req.user._id, true);
+  const pdf = await generateCertificatePdf(payload);
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="wellvell-certificate-preview.pdf"', 'Cache-Control': 'no-store' });
+  res.send(pdf);
+});
+
+exports.generateCertificate = asyncHandler(async (req, res) => {
+  const payload = await buildCertificatePayload(req.body, req.user._id);
+  const certificate = await Certificate.create(payload);
+  res.status(201).json({ success: true, data: certificate });
+});
+
+exports.listCertificates = asyncHandler(async (req, res) => {
+  const data = await Certificate.find().sort({ createdAt: -1 }).limit(250).lean();
+  res.json({ success: true, data });
+});
+
+exports.downloadCertificate = asyncHandler(async (req, res) => {
+  const certificate = await Certificate.findById(req.params.id).lean();
+  if (!certificate) { res.status(404); throw new Error('Certificate not found.'); }
+  const pdf = await generateCertificatePdf(certificate);
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${certificate.certificateNumber}.pdf"`, 'Cache-Control': 'private, no-store' });
+  res.send(pdf);
+});
+
+exports.sendCertificate = asyncHandler(async (req, res) => {
+  const certificate = await Certificate.findById(req.params.id);
+  if (!certificate) { res.status(404); throw new Error('Certificate not found.'); }
+  const pdf = await generateCertificatePdf(certificate.toObject());
+  const subject = cleanString(req.body.subject || `Your ${certificate.programTitle} certificate`, 200);
+  const message = cleanString(req.body.message || `Hello ${certificate.recipientName},\n\nCongratulations and thank you for your contribution. Please find your Wellvell certificate attached.\n\nRegards,\nWellvell`, 5000);
+  const result = await sendEmail({ to: certificate.recipientEmail, subject, text: message, attachments: [{ name: `${certificate.certificateNumber}.pdf`, content: pdf }] });
+  if (!result.sent) { res.status(502); throw new Error(`Certificate email was not sent: ${result.reason}`); }
+  certificate.sentAt = new Date(); certificate.sentBy = req.user._id; await certificate.save();
+  await Application.findByIdAndUpdate(certificate.application, { $push: { activities: { type: 'certificate', message: `Certificate ${certificate.certificateNumber} sent by email.`, by: req.user._id } } });
+  res.json({ success: true, message: 'Certificate sent successfully.', data: certificate });
 });
 
 exports.dashboard = asyncHandler(async (req, res) => {

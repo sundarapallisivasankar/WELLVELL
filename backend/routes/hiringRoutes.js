@@ -23,6 +23,14 @@ router.put('/admin/applications/:id', authorizeAdmin('write'), c.updateApplicati
 router.post('/admin/applications/:id/interviews', authorizeAdmin('write'), c.addInterview);
 router.post('/admin/applications/:id/email', authorizeAdmin('write'), c.sendCandidateEmail);
 router.post('/admin/applications/:id/hire', authorizeAdmin('write'), c.hireCandidate);
+router.get('/admin/certificates/candidates', c.listCertificateCandidates);
+router.get('/admin/certificates/template/:type', c.getCertificateTemplate);
+router.put('/admin/certificates/template/:type', authorizeAdmin('write'), c.saveCertificateTemplate);
+router.post('/admin/certificates/preview', authorizeAdmin('write'), c.previewCertificate);
+router.post('/admin/certificates', authorizeAdmin('write'), c.generateCertificate);
+router.get('/admin/certificates', c.listCertificates);
+router.get('/admin/certificates/:id/pdf', c.downloadCertificate);
+router.post('/admin/certificates/:id/send', authorizeAdmin('write'), c.sendCertificate);
 router.get('/admin/employees', c.listEmployees);
 router.get('/admin/employees/:id', c.getEmployee);
 router.put('/admin/employees/:id', authorizeAdmin('write'), c.updateEmployee);

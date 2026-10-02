@@ -8,7 +8,7 @@ const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 // pattern this same client uses in their other projects (see
 // glamup-rentals/backend/src/config/mail.js): raw axios call to
 // Brevo's transactional email HTTPS API, not SMTP, not the SDK.
-const sendEmail = async ({ to, subject, text, html }) => {
+const sendEmail = async ({ to, subject, text, html, attachments = [] }) => {
   if (!process.env.BREVO_API_KEY) {
     console.log(`[emailService] Email sending not configured yet. Skipped email to ${to}: "${subject}"`);
     return { sent: false, reason: 'not-configured' };
@@ -24,6 +24,7 @@ const sendEmail = async ({ to, subject, text, html }) => {
         to: [{ email: to }],
         subject,
         htmlContent,
+        ...(attachments.length ? { attachment: attachments.map((file) => ({ name: file.name, content: Buffer.isBuffer(file.content) ? file.content.toString('base64') : file.content })) } : {}),
       },
       {
         headers: {
