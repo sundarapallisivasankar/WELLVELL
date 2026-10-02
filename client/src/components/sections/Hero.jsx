@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(18,150,143,.14),transparent_38%)]" />
 
       <motion.div
-        className="relative z-10 section-pad w-full grid lg:grid-cols-[0.9fr_1.1fr] items-center gap-12 xl:gap-20"
+        className="relative z-10 section-pad w-full min-w-0 grid lg:grid-cols-[0.9fr_1.1fr] items-center gap-10 xl:gap-20"
         variants={staggerContainer(0.15)}
         initial="hidden"
         animate="show"
@@ -30,9 +30,9 @@ export default function Hero() {
             {['Clear scope', 'Production-ready builds', 'Direct communication'].map((item) => <li key={item} className="flex items-center gap-2"><FiCheck className="text-trace-400" />{item}</li>)}
           </motion.ul>
         </div>
-        <motion.div variants={fadeUp} className="relative">
-          <div className="hero-visual-frame">
-            <img src="/images/wellvell-systems-hero.webp" alt="Abstract connected digital systems architecture" width="1935" height="812" fetchPriority="high" className="h-full w-full object-cover object-center" />
+        <motion.div variants={fadeUp} className="relative min-w-0 w-full max-w-2xl mx-auto">
+          <div className="hero-visual-frame w-full">
+            <img src="/images/wellvell-systems-hero.webp" alt="Abstract connected digital systems architecture" width="1935" height="812" fetchPriority="high" className="absolute inset-0 block h-full w-full max-w-full object-cover object-center" />
           </div>
           <div className="absolute -bottom-5 left-5 sm:left-8 rounded-2xl border border-white/10 bg-void-900/90 backdrop-blur-xl p-4 shadow-2xl">
             <p className="font-mono text-[10px] uppercase tracking-[.18em] text-trace-400">From concept to production</p>

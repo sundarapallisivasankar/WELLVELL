@@ -51,7 +51,7 @@ export default function AdminAnalyticsPage() {
       <h1 className="font-display text-2xl font-semibold text-slate-50 mb-6">Analytics</h1>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={FiEye} label="Total Visitors" value={overview?.totalVisitors} loading={loading} />
+        <StatCard icon={FiEye} label="Unique Visitors" value={overview?.totalVisitors} loading={loading} />
         <StatCard icon={FiMonitor} label="Total Page Views" value={overview?.totalPageViews} loading={loading} />
         <StatCard icon={FiFileText} label="Quote Conversions" value={overview?.quoteConversions} loading={loading} />
         <StatCard icon={FiTrendingUp} label="Contact Conversions" value={overview?.contactConversions} loading={loading} />
@@ -97,7 +97,7 @@ export default function AdminAnalyticsPage() {
                   <p className="text-slate-200 truncate">
                     {v.browser} on {v.os} ({v.device})
                   </p>
-                  <p className="text-xs text-slate-500">{v.visitCount} visit{v.visitCount === 1 ? '' : 's'} · last seen {new Date(v.lastSeenAt).toLocaleDateString()}</p>
+                  <p className="text-xs text-slate-500">{v.visitCount} page view{v.visitCount === 1 ? '' : 's'} · last seen {new Date(v.lastSeenAt).toLocaleDateString()}</p>
                 </div>
                 <div className="flex gap-1.5 flex-shrink-0">
                   {v.convertedToQuote && <span className="text-[10px] font-mono uppercase text-signal-300 bg-signal-500/15 border border-signal-400/30 rounded-full px-2 py-0.5">Quote</span>}

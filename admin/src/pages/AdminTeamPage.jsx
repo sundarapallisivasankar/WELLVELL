@@ -19,8 +19,10 @@ const fields = [
 ];
 
 const tableColumns = [
-  { key: 'name', label: 'Name' },
+  { key: 'name', label: 'Team member', render: (item) => <span className="inline-flex min-w-0 items-center gap-3">{item.photoUrl ? <img src={item.photoUrl} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover border border-white/10 bg-white/5" /> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 text-xs text-trace-300">{item.name?.split(/\s+/).map((part) => part[0]).slice(0, 2).join('')}</span>}<span className="min-w-0"><strong className="block truncate">{item.name}</strong><small className="block truncate text-slate-500">{item.bio || 'No bio added'}</small></span></span> },
   { key: 'role', label: 'Role' },
+  { key: 'skills', label: 'Skills', render: (item) => item.skills?.length ? item.skills.join(' · ') : '—' },
+  { key: 'socials', label: 'Contact', render: (item) => [item.socials?.email, item.socials?.linkedin ? 'LinkedIn' : '', item.socials?.github ? 'GitHub' : '', item.socials?.portfolio ? 'Portfolio' : ''].filter(Boolean).join(' · ') || '—' },
   { key: 'order', label: 'Order' },
 ];
 

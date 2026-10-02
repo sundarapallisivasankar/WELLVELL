@@ -71,6 +71,9 @@ async function generateCertificatePdf(certificate) {
     doc.fillColor('#66756f').font('Helvetica').fontSize(7).text('Scan QR or visit', width - 120, baseY - 23, { width: 52, lineGap: 2 });
     doc.fillColor(accent).font('Helvetica-Bold').fontSize(7).text(WEBSITE, width - 120, baseY + 3, { width: 54, link: verifyUrl, underline: true });
     doc.fillColor('#708079').font('Helvetica').fontSize(7).text(`${content.footerText || 'Issued by Wellvell'}  ·  Certificate ${certificate.certificateNumber}  ·  MSME UDYAM ${UDYAM_NUMBER}  ·  ${WEBSITE}`, 55, height - 41, { width: width - 110, align: 'center', link: verifyUrl });
+    if (certificate.revokedAt) {
+      doc.save().rotate(-18, { origin: [width / 2, height / 2] }).fillColor('#a52b2b').opacity(.78).font('Helvetica-Bold').fontSize(42).text('INVALIDATED', 0, height / 2 - 22, { width, align: 'center', characterSpacing: 5 }).restore();
+    }
     doc.end();
   });
 }

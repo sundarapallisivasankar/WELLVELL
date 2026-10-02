@@ -185,8 +185,14 @@
 
   .hero-visual-frame {
     @apply relative overflow-hidden rounded-[2rem] border border-white/10 bg-void-800;
-    aspect-ratio: 1.05 / 1;
+    aspect-ratio: 4 / 3;
     box-shadow: 0 45px 100px -45px rgba(45, 212, 192, 0.35);
+  }
+  @media (min-width: 640px) {
+    .hero-visual-frame { aspect-ratio: 16 / 10; }
+  }
+  @media (min-width: 1024px) {
+    .hero-visual-frame { aspect-ratio: 2 / 1; }
   }
   .hero-visual-frame::after {
     content: "";

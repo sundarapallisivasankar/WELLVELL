@@ -13,6 +13,9 @@ const certificateSchema = new mongoose.Schema({
   issueDate: { type: Date, required: true },
   validUntil: { type: Date, index: true },
   verificationCode: { type: String, unique: true, sparse: true, index: true },
+  revokedAt: Date,
+  revokedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  revocationReason: { type: String, trim: true, maxlength: 500 },
   contentSnapshot: {
     heading: String, introText: String, achievementText: String,
     signatoryName: String, signatoryTitle: String, signatureUrl: String,
