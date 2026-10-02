@@ -29,6 +29,9 @@ export default function ProjectDetailPage() {
       <Seo
         title={`${project.title} — Case Study`}
         description={project.description}
+        image={project.coverImage}
+        imageAlt={`${project.title} project by Wellvell`}
+        type="article"
         path={`/projects/${project.slug}`}
       />
 

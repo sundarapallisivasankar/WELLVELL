@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import SectionHeading from '@/components/ui/SectionHeading';
 import ProjectCard from '@/components/ui/ProjectCard';
 import { ProjectCardSkeleton } from '@/components/ui/Skeleton';
 import Seo from '@/components/seo/Seo';
@@ -21,19 +20,15 @@ export default function ProjectsPage() {
   );
 
   return (
-    <div className="pt-32 pb-24 section-pad">
+    <div className="pt-28 pb-24">
       <Seo
         title="Projects"
         description="Browse Wellvell's portfolio of web platforms, dashboards, e-commerce stores, and automation projects built for startups and small businesses."
         path="/projects"
       />
-      <SectionHeading
-        eyebrow="Our Work"
-        title="Every project, filterable by category"
-        description="Web platforms, internal tools, and everything in between."
-      />
+      <header className="section-pad py-14 lg:py-20"><div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_.75fr] gap-10 items-end"><div><span className="eyebrow">Selected work</span><h1 className="mt-5 text-4xl sm:text-6xl font-semibold text-slate-50 leading-[1.02]">Products made to do <span className="gradient-text">real work.</span></h1></div><p className="text-lg text-slate-400 leading-relaxed">Explore platforms, automation, data products, and connected systems built around real business needs.</p></div></header>
 
-      <div className="flex flex-wrap justify-center gap-2 mt-10">
+      <section className="section-pad section-alt py-16 lg:py-20"><div className="max-w-7xl mx-auto"><div className="flex flex-wrap gap-2">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
@@ -50,7 +45,7 @@ export default function ProjectsPage() {
       )}
 
       {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12 max-w-6xl mx-auto">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
           {Array.from({ length: 6 }).map((_, i) => (
             <ProjectCardSkeleton key={i} />
           ))}
@@ -58,7 +53,7 @@ export default function ProjectsPage() {
       ) : (
         <motion.div
           key={activeCategory}
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12 max-w-6xl mx-auto"
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12"
           variants={staggerContainer(0.07)}
           initial="hidden"
           animate="show"
@@ -67,7 +62,7 @@ export default function ProjectsPage() {
             <ProjectCard key={project._id || project.slug} project={project} />
           ))}
         </motion.div>
-      )}
+      )}</div></section>
     </div>
   );
 }

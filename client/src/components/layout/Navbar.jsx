@@ -5,8 +5,6 @@ import { FiMenu, FiX, FiSun, FiMoon, FiArrowUpRight } from 'react-icons/fi';
 import Logo from '@/components/ui/Logo';
 import { useTheme } from '@/context/ThemeContext';
 import { useNavVisibilityProgress } from '@/context/NavVisibilityContext';
-import { useFetchData } from '@/hooks/useFetchData';
-import { getSiteSettings } from '@/services/contentService';
 
 const ALL_NAV_LINKS = [
   { label: 'Home', id: 'top' },
@@ -15,7 +13,6 @@ const ALL_NAV_LINKS = [
   { label: 'Projects', id: 'projects' },
   { label: 'Process', id: 'process' },
   { label: 'Testimonials', id: 'testimonials' },
-  { label: 'Team', id: 'team' },
   { label: 'FAQ', id: 'faq' },
 ];
 
@@ -26,8 +23,7 @@ export default function Navbar() {
   const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
-  const { data: settings } = useFetchData(getSiteSettings, { teamSectionEnabled: true });
-  const NAV_LINKS = ALL_NAV_LINKS.filter((l) => l.id !== 'team' || settings.teamSectionEnabled !== false);
+  const NAV_LINKS = ALL_NAV_LINKS;
 
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
@@ -55,7 +51,7 @@ export default function Navbar() {
   // just on click.
   useEffect(() => {
     if (location.pathname !== '/') return undefined;
-    const sectionIds = ['top', ...NAV_LINKS.filter((l) => l.id !== 'top').map((l) => l.id)];
+    const sectionIds = ['top', ...ALL_NAV_LINKS.filter((l) => l.id !== 'top').map((l) => l.id)];
     const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
     if (!sections.length) return undefined;
 

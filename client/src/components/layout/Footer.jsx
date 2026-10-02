@@ -3,7 +3,7 @@ import { FiLinkedin, FiInstagram, FiMail, FiPhone } from 'react-icons/fi';
 import { FaXTwitter } from 'react-icons/fa6';
 import Logo from '@/components/ui/Logo';
 import { useFetchData } from '@/hooks/useFetchData';
-import { getSiteSettings, getServices } from '@/services/contentService';
+import { getServices } from '@/services/contentService';
 import { fallbackServices } from '@/data/fallbackData';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/utils/socialLinks';
 
@@ -15,7 +15,6 @@ const quickLinks = [
   { label: 'About', href: '/', scrollTo: 'about' },
   { label: 'Projects', href: '/projects' },
   { label: 'Process', href: '/', scrollTo: 'process' },
-  { label: 'Team', href: '/', scrollTo: 'team' },
 ];
 
 const resourceLinks = [
@@ -28,9 +27,6 @@ const resourceLinks = [
 
 export default function Footer() {
   const year = new Date().getFullYear();
-  const { data: settings } = useFetchData(getSiteSettings, { teamSectionEnabled: true });
-  const companyLinks = quickLinks.filter((l) => l.scrollTo !== 'team' || settings.teamSectionEnabled !== false);
-
   const { data: services } = useFetchData(getServices, fallbackServices);
   const serviceLinks = services
     .slice()
@@ -40,7 +36,7 @@ export default function Footer() {
 
   return (
     <footer className="footer-surface">
-      <div className="section-pad py-16 grid grid-cols-2 md:grid-cols-5 gap-10">
+      <div className="section-pad py-16 lg:py-20 grid grid-cols-2 md:grid-cols-5 gap-10 max-w-[96rem] mx-auto">
         <div className="col-span-2">
           <Logo />
           <p className="mt-4 text-sm text-slate-400 max-w-xs leading-relaxed">
@@ -68,7 +64,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <FooterColumn title="Company" links={companyLinks} />
+        <FooterColumn title="Company" links={quickLinks} />
         <FooterColumn title="Services" links={serviceLinks} />
         <FooterColumn title="Resources" links={resourceLinks} />
       </div>

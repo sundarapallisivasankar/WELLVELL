@@ -23,17 +23,18 @@ function setMetaTag(attr, key, content) {
  */
 const DEFAULT_IMAGE = '/logo-mark.png';
 
-export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '', noindex = false, image = DEFAULT_IMAGE }) {
+export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '', noindex = false, image = DEFAULT_IMAGE, type = 'website', imageAlt }) {
   useEffect(() => {
     const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Seamless Systems. Infinite Growth.`;
     document.title = fullTitle;
 
     setMetaTag('name', 'description', description);
-    setMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
+    setMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
     setMetaTag('property', 'og:title', fullTitle);
     setMetaTag('property', 'og:description', description);
-    setMetaTag('property', 'og:type', 'website');
+    setMetaTag('property', 'og:type', type);
     setMetaTag('property', 'og:site_name', SITE_NAME);
+    setMetaTag('property', 'og:locale', 'en_IN');
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', fullTitle);
     setMetaTag('name', 'twitter:description', description);
@@ -43,7 +44,11 @@ export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '
       const imageUrl = image.startsWith('http') ? image : `${window.location.origin}${image}`;
       setMetaTag('property', 'og:url', url);
       setMetaTag('property', 'og:image', imageUrl);
+      setMetaTag('property', 'og:image:alt', imageAlt || `${fullTitle} — Wellvell`);
+      setMetaTag('property', 'og:image:width', '1200');
+      setMetaTag('property', 'og:image:height', '630');
       setMetaTag('name', 'twitter:image', imageUrl);
+      setMetaTag('name', 'twitter:image:alt', imageAlt || `${fullTitle} — Wellvell`);
 
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
@@ -53,7 +58,7 @@ export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = '
       }
       canonical.setAttribute('href', url);
     }
-  }, [title, description, path, noindex, image]);
+  }, [title, description, path, noindex, image, type, imageAlt]);
 
   return null;
 }

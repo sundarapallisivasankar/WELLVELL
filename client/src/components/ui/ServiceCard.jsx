@@ -10,13 +10,13 @@ export default function ServiceCard({ service }) {
 
   return (
     <motion.div variants={fadeUp}>
-      <GlassCard className="h-full flex flex-col group">
+      <GlassCard className="h-full flex flex-col group service-card">
         {service.isComingSoon && (
           <span className="absolute top-4 right-4 text-[10px] font-mono uppercase tracking-wide text-signal-400 bg-signal-500/10 border border-signal-500/30 rounded-full px-2 py-1">
             Coming soon
           </span>
         )}
-        <div className="h-12 w-12 rounded-2xl bg-signal-600 flex items-center justify-center text-white mb-5 transition-transform duration-300 group-hover:scale-105">
+        <div className="h-12 w-12 rounded-full border border-trace-400/25 bg-trace-400/10 flex items-center justify-center text-trace-300 mb-7 transition-colors duration-300 group-hover:bg-signal-600 group-hover:text-white">
           <Icon size={20} />
         </div>
         <h3 className="font-display text-lg font-semibold text-slate-50 mb-2">{service.title}</h3>
@@ -32,7 +32,7 @@ export default function ServiceCard({ service }) {
         )}
         <Link
           to={`/services/${service.slug}`}
-          className="mt-5 inline-flex items-center gap-1.5 text-sm text-trace-300 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all duration-300"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-trace-300 transition-all duration-300 group-hover:gap-2.5"
         >
           Learn more <FiArrowRight size={14} />
         </Link>
