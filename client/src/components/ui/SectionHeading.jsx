@@ -11,7 +11,7 @@ export default function SectionHeading({ eyebrow, title, description, align = 'c
       whileInView="show"
       viewport={viewportOnce}
     >
-      {eyebrow && <span className="eyebrow">// {eyebrow}</span>}
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
       <h2 className="text-3xl sm:text-4xl font-semibold text-slate-50">
         {title}
       </h2>

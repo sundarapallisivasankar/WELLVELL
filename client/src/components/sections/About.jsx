@@ -1,17 +1,11 @@
 import { motion } from 'framer-motion';
 import SectionHeading from '@/components/ui/SectionHeading';
 import AnimatedStat from '@/components/ui/AnimatedStat';
-import ScrollVideo from '@/components/ui/ScrollVideo';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { useFetchData } from '@/hooks/useFetchData';
 import { getStats } from '@/services/contentService';
 import { fallbackStats } from '@/data/fallbackData';
-
-const ABOUT_VIDEO_SOURCES = [
-  { src: '/videos/wellvell-animation.webm', type: 'video/webm' },
-  { src: '/videos/wellvell-animation.mp4', type: 'video/mp4' },
-];
 
 const VALUES = [
   { title: 'Mission', body: 'Give growing businesses access to the same systems quality as a full-size engineering team.' },
@@ -38,29 +32,24 @@ export default function About() {
         description="We're a systems-minded team who treats every project like production infrastructure — because for our clients, it is one. Seamless systems, built to grow with you."
       />
 
-      <ScrollVideo
-        sources={ABOUT_VIDEO_SOURCES}
-        poster="/videos/wellvell-animation-poster.jpg"
-        className="max-w-5xl mx-auto mt-16"
-      />
-
       <motion.div
-        className="grid sm:grid-cols-3 gap-5 mt-16 max-w-4xl mx-auto"
+        className="grid md:grid-cols-3 border-y border-white/10 mt-16 max-w-6xl mx-auto"
         variants={staggerContainer(0.12)}
         initial="hidden"
         whileInView="show"
         viewport={viewportOnce}
       >
         {VALUES.map((v) => (
-          <motion.div key={v.title} variants={fadeUp} className="glass-card p-6">
-            <h3 className="font-display text-lg font-semibold text-slate-50 mb-2">{v.title}</h3>
+          <motion.div key={v.title} variants={fadeUp} className="p-7 lg:p-10 border-b md:border-b-0 md:border-r last:border-0 border-white/10">
+            <span className="font-mono text-[10px] text-trace-400 uppercase tracking-[.2em]">Our {v.title}</span>
+            <h3 className="font-display text-xl font-semibold text-slate-50 mt-4 mb-3">{v.title}</h3>
             <p className="text-sm text-slate-400 leading-relaxed">{v.body}</p>
           </motion.div>
         ))}
       </motion.div>
 
       <motion.div
-        className="glass-card mt-14 max-w-5xl mx-auto py-10 px-6 sm:px-10 grid grid-cols-2 sm:grid-cols-4 gap-8"
+        className="mt-12 max-w-5xl mx-auto py-8 px-4 grid grid-cols-2 sm:grid-cols-4 gap-8"
         variants={fadeUp}
         initial="hidden"
         whileInView="show"

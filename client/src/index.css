@@ -183,6 +183,38 @@
     @apply px-6 sm:px-10 lg:px-16 xl:px-24;
   }
 
+  .hero-visual-frame {
+    @apply relative overflow-hidden rounded-[2rem] border border-white/10 bg-void-800;
+    aspect-ratio: 1.05 / 1;
+    box-shadow: 0 45px 100px -45px rgba(45, 212, 192, 0.35);
+  }
+  .hero-visual-frame::after {
+    content: "";
+    @apply absolute inset-0 pointer-events-none;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), inset 0 -80px 120px rgba(5,8,10,.3);
+  }
+  .service-card {
+    @apply p-7 sm:p-8;
+    min-height: 24rem;
+  }
+  .project-editorial-grid {
+    @apply grid gap-6 md:grid-cols-2 lg:grid-cols-3;
+  }
+  .project-editorial-grid .project-featured {
+    @apply md:col-span-2 lg:col-span-2 lg:row-span-2;
+  }
+  .project-editorial-grid .project-featured .project-card > div:first-child {
+    @apply lg:aspect-[16/10];
+  }
+  .testimonial-card {
+    background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+  }
+
+  @media (max-width: 639px) {
+    .testimonial-column { height: 500px; }
+    .section-pad { @apply px-5; }
+  }
+
   /* Flat scrim behind the Hero content so text stays legible over the
      ambient line art - a single translucent layer, not a blended
      gradient wash. */
