@@ -11,14 +11,16 @@ export function Skeleton({ className = '' }) {
 // grid doesn't visibly reflow when real content replaces it.
 export function CardSkeleton() {
   return (
-    <div className="glass-card p-6">
-      <Skeleton className="h-11 w-11 rounded-xl mb-5" />
+    <div className="glass-card overflow-hidden h-[31rem]">
+      <Skeleton className="aspect-[16/8] rounded-none" />
+      <div className="p-6"><Skeleton className="h-3 w-24 mb-5" />
       <Skeleton className="h-5 w-2/3 mb-3" />
       <Skeleton className="h-3 w-full mb-2" />
       <Skeleton className="h-3 w-5/6 mb-5" />
       <div className="flex gap-1.5">
         <Skeleton className="h-6 w-16 rounded-full" />
         <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
       </div>
     </div>
   );
@@ -28,7 +30,7 @@ export function CardSkeleton() {
 export function ProjectCardSkeleton() {
   return (
     <div className="glass-card p-0 overflow-hidden h-full">
-      <Skeleton className="aspect-[16/10] rounded-none" />
+      <Skeleton className="aspect-[4/3] rounded-none" />
       <div className="p-6">
         <Skeleton className="h-5 w-2/3 mb-3" />
         <Skeleton className="h-3 w-full mb-2" />
