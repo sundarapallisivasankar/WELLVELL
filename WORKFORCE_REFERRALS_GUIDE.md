@@ -58,6 +58,24 @@ This guide explains the hiring-to-employee workflow, referral attribution, commi
 6. Saving a `client-paid` referral automatically records completion, creates or updates the ambassador commission, and credits retained profit to the company ledger. No separate commission trigger is required.
 7. Re-saving is idempotent: it updates the same commission and profit credit instead of duplicating money.
 
+### Manual WhatsApp, phone and offline leads
+
+1. Open **Quotes → Add lead**.
+2. Enter the client name, WhatsApp/mobile number, project type and contact source. Email is optional.
+3. Optionally add the employee referral ID/code. Leave it blank to create an Independent lead.
+4. The system warns when the email or mobile number already exists. Confirm only when it is genuinely a different project.
+5. Manual leads use the same quote, referral, project-status and financial-settlement workflow as website submissions.
+6. The Quotes list and details show the source and whether the entry came from the website or an admin.
+
+### Automatic developer/company allocation
+
+1. Enter total client revenue and direct project costs.
+2. The remaining distributable amount is calculated automatically.
+3. Developer cost defaults to 50% and company gross profit receives the other 50%.
+4. Edit developer cost when a different split is agreed; company gross profit updates immediately.
+5. Use **Reset 50/50** to restore the automatic split.
+6. For referred work, ambassador commission is calculated from company gross profit. For Independent work, the full company gross profit is retained.
+
 ### Commission calculation example
 
 For a ₹20,000 project with ₹14,000 direct costs and ₹3,000 developer cost:

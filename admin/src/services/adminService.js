@@ -73,6 +73,7 @@ export const unblockAdmin = (id) => api.put(`/admin/${id}/unblock`);
 
 // --- Leads: quotes + contact ---
 export const getQuotes = (params) => api.get('/quotes', { params });
+export const createManualQuote = (data) => api.post('/quotes/admin/manual', data);
 export const getQuote = (id) => api.get(`/quotes/${id}`);
 export const updateQuote = (id, data) => api.put(`/quotes/${id}`, data);
 export const replyToQuote = (id, message) => api.post(`/quotes/${id}/reply`, { message });

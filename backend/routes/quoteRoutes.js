@@ -8,6 +8,7 @@ const {
   updateQuoteRequest,
   replyToQuoteRequest,
   sendQuoteTemplateEmail,
+  createManualQuoteRequest,
 } = require('../controllers/quoteController');
 const { protect, authorizeAdmin } = require('../middleware/auth');
 const validate = require('../middleware/validate');
@@ -36,6 +37,8 @@ router
   .route('/')
   .post(quoteValidation, validate, createQuoteRequest)
   .get(protect, authorizeAdmin('read'), getQuoteRequests);
+
+router.post('/admin/manual', protect, authorizeAdmin('write'), createManualQuoteRequest);
 
 router
   .route('/:id')

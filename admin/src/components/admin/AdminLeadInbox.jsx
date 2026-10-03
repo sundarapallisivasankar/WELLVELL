@@ -37,7 +37,7 @@ const STATUS_COLORS = {
  * status, replies[]) to share this UI, with each page supplying its
  * own detail renderer for the fields that differ.
  */
-export default function AdminLeadInbox({ title, fetchFn, replyFn, updateStatusFn, sendTemplateFn, statusOptions, columns, renderDetail }) {
+export default function AdminLeadInbox({ title, fetchFn, replyFn, updateStatusFn, sendTemplateFn, statusOptions, columns, renderDetail, headerAction }) {
   const { canWrite } = useAdminAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -126,14 +126,10 @@ export default function AdminLeadInbox({ title, fetchFn, replyFn, updateStatusFn
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="font-display text-2xl font-semibold text-slate-50">{title}</h1>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={`${inputClass} w-auto`}>
-          <option value="">All statuses</option>
-          {statusOptions.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap gap-2">{headerAction}<select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={`${inputClass} w-auto`}>
+            <option value="">All statuses</option>
+            {statusOptions.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select></div>
       </div>
 
       <div className="glass-card overflow-hidden">
@@ -196,7 +192,7 @@ export default function AdminLeadInbox({ title, fetchFn, replyFn, updateStatusFn
               ))}
             </div>
 
-            {sendTemplateFn && canWrite && (
+            {sendTemplateFn && canWrite && selected.email && (
               <form onSubmit={handleSendTemplate} className="flex flex-col gap-2 border-t border-white/10 pt-4">
                 <span className="text-xs font-mono uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
                   <FiSend size={12} /> Send Lifecycle Email
@@ -253,7 +249,7 @@ export default function AdminLeadInbox({ title, fetchFn, replyFn, updateStatusFn
               </div>
             )}
 
-            {canWrite && (
+            {canWrite && selected.email && (
               <form onSubmit={handleReply} className="flex flex-col gap-2 border-t border-white/10 pt-4">
                 <span className="text-xs font-mono uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
                   <FiMail size={12} /> Reply by Email
@@ -270,6 +266,7 @@ export default function AdminLeadInbox({ title, fetchFn, replyFn, updateStatusFn
                 </button>
               </form>
             )}
+            {canWrite && !selected.email && <p className="rounded-xl border border-amber-400/20 bg-amber-500/10 p-3 text-sm text-amber-200">This lead has no email address. Add one before using email templates or replies; continue communication through the recorded source meanwhile.</p>}
           </div>
         )}
       </AdminModal>
