@@ -105,7 +105,7 @@ exports.getMe = asyncHandler(async (req, res) => {
 });
 
 exports.changePassword = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id).select('+password');
+  const user = await User.findById(req.user._id).select('+password +tokenVersion');
   if (!user || !(await user.comparePassword(req.body.currentPassword))) { res.status(400); throw new Error('Current password is incorrect'); }
   user.password = req.body.newPassword; user.mustChangePassword = false; user.tokenVersion += 1; await user.save();
   success(res, 200, { token: signToken(user._id, user.tokenVersion), message: 'Password changed successfully' });

@@ -10,10 +10,15 @@ router.get('/admin/commissions', protect, authorizeAdmin('read'), c.listCommissi
 router.put('/admin/commissions/:id', protect, authorizeAdmin('write'), c.updateCommission);
 router.get('/admin/ledger', protect, authorizeAdmin('read'), c.listLedger);
 router.post('/admin/ledger', protect, authorize('super-admin'), c.addExpense);
+router.put('/admin/ledger/:id', protect, authorize('super-admin'), c.updateExpense);
+router.delete('/admin/ledger/:id', protect, authorize('super-admin'), c.deleteExpense);
 router.post('/admin/employees/:id/portal', protect, authorizeAdmin('write'), c.createPortalAccount);
+router.post('/admin/employees/:id/reset-password', protect, authorizeAdmin('write'), c.resetEmployeePassword);
 router.put('/admin/employees/:id/access', protect, authorizeAdmin('write'), c.setEmployeeAccess);
 router.get('/admin/announcements', protect, authorizeAdmin('read'), c.listAnnouncements);
 router.post('/admin/announcements', protect, authorizeAdmin('write'), c.createAnnouncement);
+router.put('/admin/announcements/:id', protect, authorizeAdmin('write'), c.updateAnnouncement);
+router.delete('/admin/announcements/:id', protect, authorizeAdmin('write'), c.deleteAnnouncement);
 router.get('/portal', protect, authorize('employee'), c.portalOverview);
 router.put('/portal/profile', protect, authorize('employee'), c.updateOwnProfile);
 router.get('/portal/commissions.csv', protect, authorize('employee'), c.exportCommissionStatement);

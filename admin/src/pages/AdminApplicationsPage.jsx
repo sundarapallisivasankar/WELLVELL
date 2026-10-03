@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FiArrowLeft, FiCalendar, FiMail, FiUserCheck } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import AdminModal from "@/components/admin/AdminModal";
@@ -11,6 +11,7 @@ import {
   hireApplication,
   sendApplicationEmail,
   updateApplication,
+  updateEmployeeApplicationFields,
 } from "@/services/adminService";
 
 const STATUSES = [
@@ -48,8 +49,9 @@ export default function AdminApplicationsPage() {
     [loading, setLoading] = useState(true),
     [detailLoading, setDetailLoading] = useState(false),
     [tab, setTab] = useState("review"),
-    [form, setForm] = useState({});
-  const load = () => {
+    [form, setForm] = useState({}),
+    [actionState, setActionState] = useState({ busy: false, error: "", message: "" });
+  const load = useCallback(() => {
     setLoading(true);
     getApplications(filter)
       .then((r) => {
@@ -57,11 +59,11 @@ export default function AdminApplicationsPage() {
         setPagination(r.pagination || {});
       })
       .finally(() => setLoading(false));
-  };
+  }, [filter]);
   useEffect(() => {
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
-  }, [filter.search, filter.status, filter.job, filter.page]);
+  }, [load]);
   useEffect(() => {
     getHiringJobs().then((r) => setJobs(r.data ?? r ?? []));
   }, []);
@@ -70,8 +72,10 @@ export default function AdminApplicationsPage() {
     setDetailLoading(true);
     try {
       const r = await getApplication(id);
-      setSelected(r.data ?? r);
-      setForm({});
+      const application = r.data ?? r;
+      setSelected(application);
+      setForm({ applicationFieldKeys: application.employee?.applicationFields?.map((field) => field.key) || [] });
+      setActionState({ busy: false, error: "", message: "" });
       setTab("review");
     } catch {
       setSelected(null);
@@ -476,17 +480,26 @@ export default function AdminApplicationsPage() {
                   className="space-y-3"
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    await hireApplication(selected._id, form);
-                    await open(selected._id);
-                    alert("Employee record created");
+                    setActionState({ busy: true, error: "", message: "" });
+                    try {
+                      const response = selected.employee
+                        ? await updateEmployeeApplicationFields(selected._id, form.applicationFieldKeys || [])
+                        : await hireApplication(selected._id, form);
+                      const message = response.message || (selected.employee ? "Employee fields updated." : "Employee record created.");
+                      await open(selected._id);
+                      setTab("hire");
+                      setActionState({ busy: false, error: "", message });
+                      load();
+                    } catch (error) {
+                      setActionState({ busy: false, error: error.message, message: "" });
+                    }
                   }}
                 >
                   <p className="text-sm text-slate-400">
-                    Transfer only useful details into a separate employee
-                    record.
+                    {selected.employee ? `Employee ${selected.employee.employeeId} already exists. Select fields and update the linked employee without creating a duplicate.` : "Transfer only useful details into a separate employee record."}
                   </p>
                   {!!selected.answers?.length && <fieldset className="rounded-xl border border-white/10 p-4"><legend className="px-2 text-sm font-medium">Copy application fields</legend><p className="text-xs text-slate-500 mb-3">Select only information needed in the employee profile. The original application remains unchanged.</p><div className="grid sm:grid-cols-2 gap-2">{selected.answers.map((answer) => <label key={answer.key} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={(form.applicationFieldKeys || []).includes(answer.key)} onChange={(e) => setForm((current) => ({ ...current, applicationFieldKeys: e.target.checked ? [...(current.applicationFieldKeys || []), answer.key] : (current.applicationFieldKeys || []).filter((key) => key !== answer.key) }))}/><span>{answer.label}</span></label>)}</div></fieldset>}
-                  <input
+                  {!selected.employee && <input
                     required
                     className={inputClass}
                     placeholder="Job title"
@@ -494,8 +507,8 @@ export default function AdminApplicationsPage() {
                     onChange={(e) =>
                       setForm({ ...form, jobTitle: e.target.value })
                     }
-                  />
-                  <input
+                  />}
+                  {!selected.employee && <input
                     required
                     className={inputClass}
                     placeholder="Department"
@@ -503,30 +516,32 @@ export default function AdminApplicationsPage() {
                     onChange={(e) =>
                       setForm({ ...form, department: e.target.value })
                     }
-                  />
-                  <input
+                  />}
+                  {!selected.employee && <input
                     required
                     type="date"
                     className={inputClass}
                     onChange={(e) =>
                       setForm({ ...form, joiningDate: e.target.value })
                     }
-                  />
-                  <input
+                  />}
+                  {!selected.employee && <input
                     className={inputClass}
                     placeholder="Manager"
                     onChange={(e) =>
                       setForm({ ...form, manager: e.target.value })
                     }
-                  />
+                  />}
+                  <div aria-live="polite">
+                    {actionState.error && <p className="rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-300">{actionState.error}</p>}
+                    {actionState.message && <p className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-sm text-emerald-300">{actionState.message}</p>}
+                  </div>
                   <button
-                    disabled={selected.status === "hired"}
-                    className="btn-primary"
+                    disabled={actionState.busy}
+                    className="btn-primary disabled:opacity-60"
                   >
                     <FiUserCheck />
-                    {selected.status === "hired"
-                      ? "Already hired"
-                      : "Create employee record"}
+                    {actionState.busy ? "Saving…" : selected.employee ? "Update employee fields" : "Create employee record"}
                   </button>
                 </form>
               )}

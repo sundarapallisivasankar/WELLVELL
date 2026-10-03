@@ -22,7 +22,7 @@ const AdminJobsPage = lazy(() => import('@/pages/AdminJobsPage'));
 const AdminApplicationsPage = lazy(() => import('@/pages/AdminApplicationsPage'));
 const AdminEmployeesPage = lazy(() => import('@/pages/AdminEmployeesPage'));
 const AdminCertificatesPage = lazy(() => import('@/pages/AdminCertificatesPage'));
-const AdminWorkforcePage = lazy(() => import('@/pages/AdminWorkforcePage'));
+const AdminWorkforcePage = lazy(() => import('@/pages/AdminWorkforcePageV2'));
 
 function RouteFallback() {
   return (

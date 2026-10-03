@@ -200,7 +200,8 @@ exports.listApplications = asyncHandler(async (req, res) => {
 exports.getApplication = asyncHandler(async (req, res) => {
   const application = await Application.findById(req.params.id).populate('job', 'title slug department employmentType location').populate('activities.by', 'name').lean();
   if (!application) { res.status(404); throw new Error('Application not found'); }
-  res.json({ success: true, data: application });
+  const employee = await Employee.findOne({ application: application._id }).select('employeeId applicationFields.key status').lean();
+  res.json({ success: true, data: { ...application, employee } });
 });
 
 exports.updateApplication = asyncHandler(async (req, res) => {
@@ -253,6 +254,22 @@ exports.hireCandidate = asyncHandler(async (req, res) => {
   application.activities.push({ type: 'hired', message: `Converted to employee ${employee.employeeId}.`, by: req.user._id });
   await application.save();
   res.status(201).json({ success: true, data: employee });
+});
+
+exports.updateEmployeeApplicationFields = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id);
+  if (!application) { res.status(404); throw new Error('Application not found.'); }
+  const employee = await Employee.findOne({ application: application._id });
+  if (!employee) { res.status(404); throw new Error('This application has not been converted to an employee yet.'); }
+  const selectedKeys = new Set(Array.isArray(req.body.applicationFieldKeys) ? req.body.applicationFieldKeys : []);
+  const validAnswers = application.answers.filter((answer) => selectedKeys.has(answer.key));
+  if (validAnswers.length !== selectedKeys.size) { res.status(400); throw new Error('One or more selected application fields no longer exist. Refresh and try again.'); }
+  employee.applicationFields = validAnswers.map((answer) => ({ key: answer.key, label: answer.label, value: answer.value, copiedAt: new Date(), copiedBy: req.user._id }));
+  await employee.save();
+  application.status = 'hired'; application.deleteAt = null;
+  application.activities.push({ type: 'employee-fields', message: `Updated ${validAnswers.length} application field${validAnswers.length === 1 ? '' : 's'} in employee ${employee.employeeId}.`, by: req.user._id });
+  await application.save();
+  res.json({ success: true, data: employee, message: 'Employee application fields updated successfully.' });
 });
 
 exports.listEmployees = asyncHandler(async (req, res) => {

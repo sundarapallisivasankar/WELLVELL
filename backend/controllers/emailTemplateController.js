@@ -13,6 +13,11 @@ const SAMPLE_DATA = {
   amount: '₹45,000',
   dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN'),
   paymentLink: 'https://wellvell.com/pay/sample-invoice',
+  employeeName: 'Nekkanti Lasya Snehitha',
+  employeeId: 'WV-2026-0002',
+  loginEmail: 'employee@example.com',
+  temporaryPassword: 'Temporary!27',
+  portalUrl: 'https://wellvell.tech/portal/WV-2026-0002',
 };
 
 // Turns a display name into a stable, unique key (e.g. "Project Kickoff!"

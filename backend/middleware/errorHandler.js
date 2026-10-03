@@ -32,6 +32,10 @@ const errorHandler = (err, req, res, next) => {
       .join(', ');
   }
 
+  const logContext = `${req.method} ${req.originalUrl} -> ${statusCode}`;
+  if (statusCode >= 500) console.error(`[errorHandler] ${logContext}:`, err.stack || message);
+  else if (process.env.NODE_ENV !== 'test') console.warn(`[errorHandler] ${logContext}: ${message}`);
+
   res.status(statusCode).json({
     success: false,
     message,

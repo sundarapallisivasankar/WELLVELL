@@ -29,6 +29,7 @@ This guide explains the hiring-to-employee workflow, referral attribution, commi
 7. Mark the project completed, then mark the client paid. Create the commission only after both are recorded.
 8. Update commission status to approved, scheduled and paid. Keep the payment reference in the record.
 9. Super-admin can add company spending from the **Company** tab.
+10. Use the **Employees** tab inside **Employees & Referrals** for a quick employee overview and a shortcut to full employee records.
 
 ### Candidate to employee
 
@@ -45,6 +46,7 @@ This guide explains the hiring-to-employee workflow, referral attribution, commi
 3. The employee signs in at `/portal/EMPLOYEE_ID` and must replace the temporary password.
 4. Use **Block access** when access must be suspended. Changing the employee status to `exited` also blocks access and revokes existing sessions.
 5. Records, referrals, reviews and commissions remain available after exit.
+6. If an employee forgets their password, use **Revoke sessions & reset password**. All existing sessions are invalidated, a new temporary password is generated, and the employee must change it after signing in.
 
 ### Referral processing
 
@@ -53,15 +55,17 @@ This guide explains the hiring-to-employee workflow, referral attribution, commi
 3. A valid active ambassador is linked to the referral. Missing, invalid or inactive matches are saved as **Independent**.
 4. Open **Employees & Referrals → Referrals** and progress the record through submitted, validated, contacted, qualified, quote sent, converted, project started, project completed and client paid.
 5. Enter the entire client payment as revenue, direct making costs, and developer cost.
+6. Saving a `client-paid` referral automatically records completion, creates or updates the ambassador commission, and credits retained profit to the company ledger. No separate commission trigger is required.
+7. Re-saving is idempotent: it updates the same commission and profit credit instead of duplicating money.
 
 ### Commission calculation example
 
-For a ₹20,000 project with ₹6,000 direct costs and ₹3,000 developer cost:
+For a ₹20,000 project with ₹14,000 direct costs and ₹3,000 developer cost:
 
 ```text
-Net company profit = ₹20,000 - ₹6,000 - ₹3,000 = ₹11,000
-5% ambassador commission = ₹550
-Company retained profit = ₹10,450
+Net company profit = ₹20,000 - ₹14,000 - ₹3,000 = ₹3,000
+5% ambassador commission = ₹150
+Company retained profit = ₹2,850
 ```
 
 The commission is 5% before five completed-and-paid referrals, 7% after five, and 10% after ten. Ten percent is the permanent maximum tier. The current referral becomes commission-eligible only after both project completion and client payment are recorded.
@@ -73,6 +77,7 @@ The commission is 5% before five completed-and-paid referrals, 7% after five, an
 3. Move the commission through eligible, approved, scheduled and paid.
 4. Record payment method and transaction reference where applicable.
 5. The employee can see the status and export a CSV statement from their portal.
+6. Financial values cannot be rewritten after a commission is paid. Record a company adjustment instead so financial history stays auditable.
 
 ### Company ledger
 
@@ -81,6 +86,7 @@ The commission is 5% before five completed-and-paid referrals, 7% after five, an
 - Only super-admin can create company spending entries.
 - Regular and read-only admins can view only what their existing permission allows.
 - Dashboard balance is total credits minus total debits.
+- Super-admin can edit or delete spending, maintenance and adjustment entries. Project-profit credits are protected from manual editing or deletion.
 
 ### Announcements
 
@@ -88,6 +94,8 @@ The commission is 5% before five completed-and-paid referrals, 7% after five, an
 2. Enter the title, message and audience.
 3. Publish to all employees or Campus Ambassadors.
 4. Employees see active announcements in their portal.
+5. Announcements may contain an HTTP/HTTPS action link and link label.
+6. Admins with write access can edit or delete published announcements.
 
 ## Employee usage
 
