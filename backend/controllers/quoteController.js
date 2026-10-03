@@ -9,6 +9,7 @@ const { success, created } = require('../utils/apiResponse');
 const Employee = require('../models/Employee');
 const Referral = require('../models/Referral');
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 
 const resolveReferrer = async (input) => {
   const value = String(input || '').trim().toUpperCase();
@@ -36,6 +37,8 @@ exports.createQuoteRequest = asyncHandler(async (req, res) => {
 
   const quote = await QuoteRequest.create({
     ...quoteFields,
+    leadSource: 'website',
+    entryMethod: 'website-form',
     visitorId: req.visitorId,
     ipAddress: req.ip,
     userAgent: req.headers['user-agent'],
@@ -80,6 +83,48 @@ exports.createQuoteRequest = asyncHandler(async (req, res) => {
   }
 
   created(res, quote);
+});
+
+// POST /api/quotes/admin/manual — admin-created WhatsApp, phone,
+// email, social, existing-client or offline lead. Uses the same Quote
+// and Referral records as the public form, without OTP verification.
+exports.createManualQuoteRequest = asyncHandler(async (req, res) => {
+  const fullName = String(req.body.fullName || '').trim();
+  const phone = String(req.body.phone || '').replace(/[\s()-]/g, '');
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!fullName || !phone || !req.body.projectType) { res.status(400); throw new Error('Client name, WhatsApp/mobile number and project type are required.'); }
+  if (!/^\+?\d{7,15}$/.test(phone)) { res.status(400); throw new Error('Enter a valid WhatsApp or mobile number.'); }
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) { res.status(400); throw new Error('Enter a valid email address or leave it empty.'); }
+  const duplicateConditions = [{ phone }]; if (email) duplicateConditions.push({ email });
+  const duplicates = await QuoteRequest.find({ $or: duplicateConditions }).select('_id fullName email phone projectType status createdAt').sort('-createdAt').limit(5).lean();
+  if (duplicates.length && !req.body.allowDuplicate) {
+    res.status(409);
+    const recent = duplicates[0];
+    throw new Error(`Possible duplicate: ${recent.fullName} already has a ${recent.projectType} lead from ${new Date(recent.createdAt).toLocaleDateString('en-IN')}. Confirm creation if this is a different project.`);
+  }
+  const employee = await resolveReferrer(req.body.referralInput);
+  if (req.body.referralInput && !employee) { res.status(400); throw new Error('No active employee matches that referral ID or code. Leave it empty for an independent lead.'); }
+  const allowedSources = new Set(['whatsapp', 'phone', 'email', 'instagram', 'social-media', 'existing-client', 'offline', 'other']);
+  const leadSource = allowedSources.has(req.body.leadSource) ? req.body.leadSource : 'whatsapp';
+  let quote; let referral;
+  await mongoose.connection.transaction(async (session) => {
+    [quote] = await QuoteRequest.create([{
+      fullName, phone, email: email || undefined, organization: String(req.body.organization || '').trim(), projectType: req.body.projectType,
+      expectedFeatures: String(req.body.expectedFeatures || '').trim(), budgetRange: req.body.budgetRange || undefined, timeline: req.body.timeline || undefined,
+      additionalNotes: String(req.body.additionalNotes || '').trim(), referralInput: String(req.body.referralInput || '').trim(),
+      leadSource, entryMethod: 'admin-manual', sourceReference: String(req.body.sourceReference || '').trim(), createdBy: req.user._id,
+      status: 'new', isRead: true,
+    }], { session });
+    [referral] = await Referral.create([{
+      referralNumber: `WVR-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+      employee: employee?._id || null, employeeIdSnapshot: employee?.employeeId || '', quote: quote._id,
+      source: employee ? 'admin' : 'independent', clientSnapshot: { name: fullName, email, phone, organization: quote.organization, projectType: quote.projectType },
+      status: employee ? 'validated' : 'submitted', history: [{ status: employee ? 'validated' : 'submitted', note: employee ? `Manual ${leadSource} lead matched to ${employee.employeeId}.` : `Independent ${leadSource} lead added manually.`, by: req.user._id }],
+    }], { session });
+    quote.referral = referral._id; await quote.save({ session });
+  });
+  await Notification.create({ title: `Manual ${leadSource} lead added`, message: `${fullName} was added by ${req.user.name}.`, type: 'new-quote', link: `/quotes` });
+  res.status(201).json({ success: true, data: quote, message: employee ? `Lead created and attributed to ${employee.name}.` : 'Independent lead created successfully.' });
 });
 
 // GET /api/quotes — admin-only, lists all leads
@@ -127,6 +172,7 @@ exports.replyToQuoteRequest = asyncHandler(async (req, res) => {
     res.statusCode = 404;
     throw new Error('Quote request not found');
   }
+  if (!quote.email) { res.statusCode = 400; throw new Error('Add an email address to this lead before sending an email reply.'); }
 
   await sendEmail({
     to: quote.email,
@@ -157,6 +203,7 @@ exports.sendQuoteTemplateEmail = asyncHandler(async (req, res) => {
     res.statusCode = 404;
     throw new Error('Quote request not found');
   }
+  if (!quote.email) { res.statusCode = 400; throw new Error('Add an email address to this lead before sending a template email.'); }
 
   const template = await EmailTemplate.findOne({ key: templateKey });
   if (!template) {

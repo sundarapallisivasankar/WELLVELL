@@ -33,6 +33,7 @@ const settleReferral = async (referral, userId) => {
   }
   const completedCount = referral.employee ? await Referral.countDocuments({ employee: referral.employee, completedAt: { $ne: null }, clientPaidAt: { $ne: null }, _id: { $ne: referral._id } }) : 0;
   const settlement = calculateSettlement({ revenue: referral.projectRevenue, projectCosts: referral.projectCosts, developerCost: referral.developerCost, completedCount, hasEmployee: !!referral.employee });
+  referral.developerCost = settlement.developerCost;
   referral.netCompanyProfit = settlement.netProfit;
   referral.companyRetainedProfit = settlement.retainedProfit;
   let commission = null;
@@ -92,7 +93,16 @@ exports.updateReferral = asyncHandler(async (req, res) => {
     if (referral.status === 'client-paid') { referral.completedAt = referral.completedAt || new Date(); referral.clientPaidAt = referral.clientPaidAt || new Date(); }
   }
   if (req.body.status === 'client-paid') { referral.completedAt = referral.completedAt || new Date(); referral.clientPaidAt = referral.clientPaidAt || new Date(); }
-  ['projectRevenue', 'projectCosts', 'developerCost'].forEach((key) => { if (req.body[key] != null) referral[key] = Math.max(0, Number(req.body[key]) || 0); });
+  ['projectRevenue', 'projectCosts'].forEach((key) => { if (req.body[key] != null) referral[key] = Math.max(0, Number(req.body[key]) || 0); });
+  if (req.body.developerCostOverridden === false) {
+    referral.developerCostOverridden = false;
+    referral.developerCost = Math.max(0, Math.round((referral.projectRevenue - referral.projectCosts) * 50) / 100);
+  } else if (req.body.developerCost != null) {
+    referral.developerCost = Math.max(0, Number(req.body.developerCost) || 0);
+    referral.developerCostOverridden = req.body.developerCostOverridden !== undefined ? !!req.body.developerCostOverridden : true;
+  } else if (!referral.developerCostOverridden) {
+    referral.developerCost = Math.max(0, Math.round((referral.projectRevenue - referral.projectCosts) * 50) / 100);
+  }
   referral.netCompanyProfit = Math.max(0, referral.projectRevenue - referral.projectCosts - referral.developerCost);
   referral.notes = req.body.notes === undefined ? referral.notes : clean(req.body.notes, 3000);
   if (referral.completedAt && referral.clientPaidAt) calculateSettlement({ revenue: referral.projectRevenue, projectCosts: referral.projectCosts, developerCost: referral.developerCost, completedCount: 0, hasEmployee: !!referral.employee });
