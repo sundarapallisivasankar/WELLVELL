@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { to: '/projects', label: 'Projects', icon: FiFolder },
   { to: '/team', label: 'Team', icon: FiUsers },
   { to: '/hiring', label: 'Hiring', icon: FiBriefcase },
+  { to: '/workforce', label: 'Employees & Referrals', icon: FiUserCheck },
   { to: '/testimonials', label: 'Testimonials', icon: FiStar },
   { to: '/quotes', label: 'Quotes', icon: FiFileText },
   { to: '/contact', label: 'Contact', icon: FiMail },

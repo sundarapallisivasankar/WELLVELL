@@ -35,10 +35,23 @@ const documentSchema = new mongoose.Schema({
 const employeeSchema = new mongoose.Schema({
   employeeId: { type: String, required: true, unique: true, uppercase: true, trim: true },
   application: { type: mongoose.Schema.Types.ObjectId, ref: 'Application' },
+  portalUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  referralCode: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
   name: { type: String, required: true, trim: true },
   personalEmail: { type: String, required: true, lowercase: true, trim: true },
   workEmail: { type: String, lowercase: true, trim: true },
   phone: { type: String, trim: true },
+  profile: {
+    institution: { type: String, trim: true }, course: { type: String, trim: true },
+    graduationYear: { type: String, trim: true }, address: { type: String, trim: true },
+    emergencyContact: { type: String, trim: true }, profilePhoto: { type: String, trim: true },
+  },
+  applicationFields: [{ key: String, label: String, value: mongoose.Schema.Types.Mixed, copiedAt: Date, copiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' } }],
+  payout: {
+    upiId: { type: String, trim: true, maxlength: 120 },
+    paymentNumber: { type: String, trim: true, maxlength: 30 },
+    provider: { type: String, enum: ['', 'upi', 'phonepe', 'googlepay', 'other'], default: '' },
+  },
   jobTitle: { type: String, required: true, trim: true },
   department: { type: String, required: true, trim: true },
   employmentType: { type: String, trim: true },
@@ -61,5 +74,6 @@ const employeeSchema = new mongoose.Schema({
 employeeSchema.index({ status: 1, joiningDate: -1 });
 employeeSchema.index({ status: 1, overallScore: -1 });
 employeeSchema.index({ name: 'text', personalEmail: 'text', employeeId: 'text' });
+employeeSchema.index({ referralCode: 1, status: 1 });
 
 module.exports = mongoose.model('Employee', employeeSchema);

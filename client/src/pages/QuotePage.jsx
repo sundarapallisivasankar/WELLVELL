@@ -31,12 +31,13 @@ const initialForm = {
   timeline: '',
   referenceWebsite: '',
   additionalNotes: '',
+  referralInput: '',
 };
 
 export default function QuotePage() {
   const { data: services, loading: servicesLoading } = useFetchData(getServices, fallbackServices);
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => ({ ...initialForm, referralInput: new URLSearchParams(window.location.search).get('ref') || '' }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | submitting | success | error
   const [serverError, setServerError] = useState('');
@@ -100,6 +101,7 @@ export default function QuotePage() {
       timeline: form.timeline || undefined,
       referenceWebsite: form.referenceWebsite.trim() || undefined,
       additionalNotes: form.additionalNotes.trim() || undefined,
+      referralInput: form.referralInput.trim() || undefined,
       emailVerificationToken: emailVerification.token,
       emailVerificationOtp: emailVerification.otp,
     };
@@ -313,6 +315,9 @@ export default function QuotePage() {
 
               {step === 3 && (
                 <>
+                  <FormField label="Referral ID" hint="Optional — enter the ambassador code or use their personal referral link">
+                    <input className={inputClass} value={form.referralInput} onChange={(e) => update('referralInput', e.target.value)} placeholder="20260002 or WV-A7K2P" />
+                  </FormField>
                   <FormField label="Additional Notes" hint="Anything else we should know? (optional)">
                     <textarea
                       className={`${inputClass} min-h-[90px] resize-y`}
@@ -329,6 +334,7 @@ export default function QuotePage() {
                     <SummaryRow label="Services" value={form.serviceNames.join(', ') || '—'} />
                     <SummaryRow label="Budget" value={form.budgetRange || '—'} />
                     <SummaryRow label="Timeline" value={form.timeline || '—'} />
+                    <SummaryRow label="Referral" value={form.referralInput || 'Independent'} />
                   </div>
 
                   {serverError && <p className="text-sm text-red-400">{serverError}</p>}

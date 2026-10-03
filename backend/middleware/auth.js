@@ -19,7 +19,11 @@ const protect = asyncHandler(async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id).select('-password');
+    req.user = await User.findById(decoded.id).select('-password +tokenVersion');
+    if (!req.user || !req.user.isActive || decoded.version !== req.user.tokenVersion) {
+      res.statusCode = 401;
+      throw new Error('Your session is no longer active');
+    }
     next();
   } catch (error) {
     res.statusCode = 401;

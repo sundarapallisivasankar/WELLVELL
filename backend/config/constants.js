@@ -37,7 +37,7 @@ module.exports = {
     '2+ months',
     'Flexible',
   ],
-  USER_ROLES: ['client', 'admin', 'super-admin'],
+  USER_ROLES: ['client', 'employee', 'admin', 'super-admin'],
   SECURITY_EVENT_TYPES: [
     'rate-limit-exceeded',
     'bruteforce-login',
