@@ -63,7 +63,7 @@ const renderBrandedEmail = (template, data = {}) => {
               <td style="padding:28px 36px 8px;">
                 <table role="presentation" cellpadding="0" cellspacing="0">
                   <tr>
-                    ${logoUrl ? `<td style="padding-right:10px;"><img src="${logoUrl}" alt="Wellvell" width="36" height="36" style="display:block;border-radius:8px;"/></td>` : ''}
+                    ${logoUrl ? `<td style="padding-right:12px;"><img src="${logoUrl}" alt="Wellvell" width="58" style="display:block;width:58px;height:auto;max-height:32px;object-fit:contain;"/></td>` : ''}
                     <td style="font-family:${FONT_STACK};font-size:20px;font-weight:700;color:${BRAND.ink900};letter-spacing:-0.02em;">Wellvell</td>
                   </tr>
                 </table>

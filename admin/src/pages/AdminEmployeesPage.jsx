@@ -9,6 +9,7 @@ import {
   updateEmployee,
   createEmployeePortal,
   setEmployeePortalAccess,
+  resetEmployeePortalPassword,
 } from "@/services/adminService";
 
 const blanks = {
@@ -39,6 +40,7 @@ export default function AdminEmployeesPage() {
     [tab, setTab] = useState("profile"),
     [search, setSearch] = useState(""),
     [statusFilter, setStatusFilter] = useState(""),
+    [portalState, setPortalState] = useState({ busy: "", message: "", error: "", temporaryPassword: "" }),
     [error, setError] = useState("");
   const load = (force = false) => {
     setLoading(true);
@@ -55,6 +57,7 @@ export default function AdminEmployeesPage() {
     setSelected({ ...x, loading: true });
     setTab("profile");
     setError("");
+    setPortalState({ busy: "", message: "", error: "", temporaryPassword: "" });
     try {
       const r = await getEmployee(x._id);
       const employee = r.data ?? r;
@@ -68,6 +71,19 @@ export default function AdminEmployeesPage() {
     } catch (err) {
       setSelected(null);
       setError(err.message);
+    }
+  };
+  const portalAction = async (name, action) => {
+    setPortalState({ busy: name, message: "", error: "", temporaryPassword: "" });
+    try {
+      const response = await action();
+      const payload = response.data ?? response;
+      setPortalState({ busy: "", message: response.message || payload.message || "Portal updated successfully.", error: "", temporaryPassword: payload.temporaryPassword || "" });
+      const refreshed = await getEmployee(selected._id, { force: true });
+      const employee = refreshed.data ?? refreshed;
+      setSelected((current) => ({ ...current, ...employee, projects: employee.projects || [], performanceReviews: employee.performanceReviews || [], documents: employee.documents || [], skillsText: (employee.skills || []).join(", ") }));
+    } catch (actionError) {
+      setPortalState({ busy: "", message: "", error: actionError.message, temporaryPassword: "" });
     }
   };
   const updateItem = (key, i, value) =>
@@ -208,9 +224,10 @@ export default function AdminEmployeesPage() {
               </div>
               {tab === "profile" && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div><p className="text-sm font-medium">Employee portal</p><p className="text-xs text-slate-500">Referral code: {selected.referralCode || 'Created with portal access'}</p></div>
-                    {!selected.portalUser ? <button type="button" className="filter-pill-active" onClick={() => { setSaving(true); createEmployeePortal(selected._id).then((r) => { const value=r.data??r; window.alert(`Portal created. Temporary password: ${value.temporaryPassword}`); return edit(selected); }).catch((e)=>setError(e.message)).finally(()=>setSaving(false)); }}>Create portal access</button> : <button type="button" className="filter-pill" onClick={() => { const active=!selected.portalUser.isActive; setEmployeePortalAccess(selected._id,active).then(()=>edit(selected)).catch((e)=>setError(e.message)); }}>{selected.portalUser.isActive?'Block access':'Enable access'}</button>}
+                  <div className="rounded-2xl border border-white/10 bg-white/[.025] p-4 space-y-4">
+                    <div><p className="text-sm font-medium">Employee portal access</p><p className="text-xs text-slate-500 mt-1">{selected.portalUser ? `${selected.portalUser.email} · ${selected.portalUser.isActive ? 'Active' : 'Blocked'}` : 'No portal account'}{selected.referralCode ? ` · Referral ${selected.referralCode}` : ''}</p></div>
+                    {!selected.portalUser ? <div className="grid sm:grid-cols-[1fr_auto] gap-3"><input type="email" className={inputClass} placeholder="Portal login email" value={selected.portalEmail ?? selected.workEmail ?? selected.personalEmail ?? ""} onChange={(e) => setSelected({ ...selected, portalEmail: e.target.value })}/><button disabled={!!portalState.busy} type="button" className="btn-primary !w-auto !rounded-xl" onClick={() => portalAction("create", () => createEmployeePortal(selected._id, { email: selected.portalEmail ?? selected.workEmail ?? selected.personalEmail }))}>{portalState.busy === "create" ? "Creating…" : "Create portal"}</button></div> : <div className="flex flex-wrap gap-2"><button disabled={!!portalState.busy} type="button" className="btn-secondary !rounded-xl" onClick={() => portalAction("access", () => setEmployeePortalAccess(selected._id, !selected.portalUser.isActive))}>{portalState.busy === "access" ? "Updating…" : selected.portalUser.isActive ? "Block access" : "Enable access"}</button><button disabled={!!portalState.busy} type="button" className="btn-secondary !rounded-xl" onClick={() => portalAction("reset", () => resetEmployeePortalPassword(selected._id))}>{portalState.busy === "reset" ? "Resetting…" : "Revoke sessions & reset password"}</button></div>}
+                    <div aria-live="polite">{portalState.error && <p className="rounded-xl bg-red-500/10 border border-red-400/20 p-3 text-sm text-red-300">{portalState.error}</p>}{portalState.message && <p className="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3 text-sm text-emerald-300">{portalState.message}</p>}{portalState.temporaryPassword && <div className="rounded-xl bg-amber-500/10 border border-amber-400/20 p-3 text-sm text-amber-200"><p>Temporary password (shown once):</p><div className="flex items-center gap-2 mt-2"><code className="font-mono font-semibold break-all">{portalState.temporaryPassword}</code><button type="button" className="btn-secondary !py-1.5 !px-3 !rounded-lg" onClick={() => navigator.clipboard.writeText(portalState.temporaryPassword)}>Copy</button></div></div>}</div>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     {[

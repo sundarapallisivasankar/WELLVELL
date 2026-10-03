@@ -25,6 +25,7 @@ router.put('/admin/applications/:id', authorizeAdmin('write'), c.updateApplicati
 router.post('/admin/applications/:id/interviews', authorizeAdmin('write'), c.addInterview);
 router.post('/admin/applications/:id/email', authorizeAdmin('write'), c.sendCandidateEmail);
 router.post('/admin/applications/:id/hire', authorizeAdmin('write'), c.hireCandidate);
+router.put('/admin/applications/:id/employee-fields', authorizeAdmin('write'), c.updateEmployeeApplicationFields);
 router.get('/admin/certificates/candidates', c.listCertificateCandidates);
 router.get('/admin/certificates/template/:type', c.getCertificateTemplate);
 router.put('/admin/certificates/template/:type', authorizeAdmin('write'), ...uploadImage('signature', 'signatureUrl', 'wellvell/certificates/signatures'), c.saveCertificateTemplate);

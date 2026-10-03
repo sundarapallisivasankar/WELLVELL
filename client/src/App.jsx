@@ -26,7 +26,7 @@ const CareersPage = lazy(() => import('@/pages/CareersPage'));
 const CareerDetailPage = lazy(() => import('@/pages/CareerDetailPage'));
 const CareerApplyPage = lazy(() => import('@/pages/CareerApplyPage'));
 const CertificateVerifyPage = lazy(() => import('@/pages/CertificateVerifyPage'));
-const EmployeePortalPage = lazy(() => import('@/pages/EmployeePortalPage'));
+const EmployeePortalPage = lazy(() => import('@/pages/EmployeePortalPageV2'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 function ScrollAndHashManager() {
@@ -46,7 +46,7 @@ function ScrollAndHashManager() {
       return () => clearTimeout(timer);
     }
     window.scrollTo({ top: 0 });
-  }, [location.pathname, location.key]);
+  }, [location.pathname, location.key, location.state?.scrollTo]);
 
   useEffect(() => {
     // Respect the cookie-consent choice: page-view tracking only fires
@@ -81,6 +81,7 @@ function RouteFallback() {
 
 export default function App() {
   const location = useLocation();
+  const isEmployeePortal = location.pathname.startsWith('/portal/');
   const [showIntro, setShowIntro] = useState(() => {
     return typeof window !== 'undefined' && location.pathname === '/' && !window.sessionStorage.getItem('wellvell-intro-seen');
   });
@@ -96,7 +97,7 @@ export default function App() {
         {showIntro && <IntroAnimation onComplete={completeIntro} />}
 
         <ScrollAndHashManager />
-        <Navbar />
+        {!isEmployeePortal && <Navbar />}
 
         <main className="flex-1">
           <Suspense fallback={<RouteFallback />}>
@@ -121,9 +122,9 @@ export default function App() {
           </Suspense>
         </main>
 
-        <Footer />
-        <FloatingActions />
-        <CookieConsent />
+        {!isEmployeePortal && <Footer />}
+        {!isEmployeePortal && <FloatingActions />}
+        {!isEmployeePortal && <CookieConsent />}
       </div>
     </NavVisibilityProvider>
   );

@@ -7,4 +7,5 @@ const schema = new mongoose.Schema({
   transactionDate: { type: Date, default: Date.now, index: true }, createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 }, { timestamps: true });
 schema.index({ transactionDate: -1, type: 1 });
+schema.index({ referral: 1, type: 1 }, { unique: true, partialFilterExpression: { type: 'project-profit' } });
 module.exports = mongoose.model('CompanyTransaction', schema);
