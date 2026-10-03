@@ -246,7 +246,9 @@ exports.hireCandidate = asyncHandler(async (req, res) => {
   const existing = await Employee.findOne({ application: application._id });
   if (existing) { res.status(409); throw new Error('An employee record already exists for this application.'); }
   const sequence = String((await Employee.countDocuments()) + 1).padStart(4, '0');
-  const employee = await Employee.create({ employeeId: req.body.employeeId || `WV-${new Date().getFullYear()}-${sequence}`, application: application._id, name: application.name, personalEmail: application.email, phone: application.phone, jobTitle: cleanString(req.body.jobTitle || application.job.title, 120), department: cleanString(req.body.department || application.job.department, 80), employmentType: application.job.employmentType, location: cleanString(req.body.location || application.job.location, 120), manager: cleanString(req.body.manager, 120), joiningDate: req.body.joiningDate, probationEndDate: req.body.probationEndDate || null, onboarding: ['Joining documents received', 'Agreement signed', 'Company email created', 'Tools and access provisioned', 'Orientation completed'].map((label) => ({ label })), createdBy: req.user._id });
+  const selectedKeys = new Set(Array.isArray(req.body.applicationFieldKeys) ? req.body.applicationFieldKeys : []);
+  const applicationFields = application.answers.filter((x) => selectedKeys.has(x.key)).map((x) => ({ key: x.key, label: x.label, value: x.value, copiedAt: new Date(), copiedBy: req.user._id }));
+  const employee = await Employee.create({ employeeId: req.body.employeeId || `WV-${new Date().getFullYear()}-${sequence}`, referralCode: `WV-${crypto.randomBytes(4).toString('hex').toUpperCase()}`, application: application._id, applicationFields, name: application.name, personalEmail: application.email, phone: application.phone, jobTitle: cleanString(req.body.jobTitle || application.job.title, 120), department: cleanString(req.body.department || application.job.department, 80), employmentType: application.job.employmentType, location: cleanString(req.body.location || application.job.location, 120), manager: cleanString(req.body.manager, 120), joiningDate: req.body.joiningDate, probationEndDate: req.body.probationEndDate || null, onboarding: ['Joining documents received', 'Agreement signed', 'Company email created', 'Tools and access provisioned', 'Orientation completed'].map((label) => ({ label })), createdBy: req.user._id });
   application.status = 'hired'; application.deleteAt = null;
   application.activities.push({ type: 'hired', message: `Converted to employee ${employee.employeeId}.`, by: req.user._id });
   await application.save();
@@ -261,7 +263,7 @@ exports.listEmployees = asyncHandler(async (req, res) => {
 });
 
 exports.getEmployee = asyncHandler(async (req, res) => {
-  const employee = await Employee.findById(req.params.id).lean();
+  const employee = await Employee.findById(req.params.id).populate('application').populate('portalUser', 'email isActive lastLoginAt').lean();
   if (!employee) { res.status(404); throw new Error('Employee not found'); }
   res.json({ success: true, data: employee });
 });
@@ -271,6 +273,7 @@ exports.updateEmployee = asyncHandler(async (req, res) => {
   const updates = Object.fromEntries(Object.entries(req.body).filter(([key]) => allowed.includes(key)));
   const employee = await Employee.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
   if (!employee) { res.status(404); throw new Error('Employee not found'); }
+  if (employee.status === 'exited' && employee.portalUser) await require('../models/User').findByIdAndUpdate(employee.portalUser, { isActive: false, $inc: { tokenVersion: 1 } });
   res.json({ success: true, data: employee });
 });
 

@@ -24,6 +24,7 @@ const quoteValidation = [
     .matches(PHONE_REGEX)
     .withMessage('Please provide a valid phone number'),
   body('projectType').notEmpty().withMessage('Project type is required'),
+  body('referralInput').optional({ checkFalsy: true }).trim().isLength({ max: 40 }).withMessage('Referral ID is too long'),
   // Proves the client actually owns the email they typed - see
   // services/otpService.js. The token is the same one returned by
   // POST /api/otp/send and carried through the OTP verify step.

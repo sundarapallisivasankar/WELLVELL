@@ -128,6 +128,7 @@ app.use('/api/email-templates', require('./routes/emailTemplateRoutes'));
 app.use('/api/otp', require('./routes/otpRoutes'));
 app.use('/api/settings', require('./routes/siteSettingsRoutes'));
 app.use('/api/hiring', require('./routes/hiringRoutes'));
+app.use('/api/workforce', require('./routes/workforceRoutes'));
 // Future routes (Invoice) will mount the same way once the client
 // portal needs them — the model already exists.
 

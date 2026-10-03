@@ -5,8 +5,8 @@ const BlockedIP = require('../models/BlockedIP');
 const SecurityEvent = require('../models/SecurityEvent');
 const { success, created } = require('../utils/apiResponse');
 
-const signToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, {
+const signToken = (id, version = 0) =>
+  jwt.sign({ id, version }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 
@@ -57,7 +57,7 @@ exports.register = asyncHandler(async (req, res) => {
   }
 
   const user = await User.create({ name, email, password, company, phone });
-  const token = signToken(user._id);
+  const token = signToken(user._id, user.tokenVersion || 0);
 
   created(res, {
     token,
@@ -70,7 +70,7 @@ exports.login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const ip = req.ip;
 
-  const user = await User.findOne({ email }).select('+password');
+  const user = await User.findOne({ email }).select('+password +tokenVersion');
   if (!user || !(await user.comparePassword(password))) {
     await recordFailedLogin(ip);
     res.statusCode = 401;
@@ -83,7 +83,7 @@ exports.login = asyncHandler(async (req, res) => {
   }
 
   clearFailedLogins(ip);
-  const token = signToken(user._id);
+  const token = signToken(user._id, user.tokenVersion || 0);
 
   success(res, 200, {
     token,
@@ -93,11 +93,20 @@ exports.login = asyncHandler(async (req, res) => {
       email: user.email,
       role: user.role,
       permissions: user.permissions,
+      mustChangePassword: user.mustChangePassword,
     },
   });
 });
 
 // GET /api/auth/me — returns the logged-in user (protected)
 exports.getMe = asyncHandler(async (req, res) => {
-  success(res, 200, req.user);
+  const safe = req.user.toObject(); delete safe.tokenVersion;
+  success(res, 200, safe);
+});
+
+exports.changePassword = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id).select('+password');
+  if (!user || !(await user.comparePassword(req.body.currentPassword))) { res.status(400); throw new Error('Current password is incorrect'); }
+  user.password = req.body.newPassword; user.mustChangePassword = false; user.tokenVersion += 1; await user.save();
+  success(res, 200, { token: signToken(user._id, user.tokenVersion), message: 'Password changed successfully' });
 });

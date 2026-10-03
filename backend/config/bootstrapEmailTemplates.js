@@ -6,6 +6,13 @@ const EmailTemplate = require('../models/EmailTemplate');
 // which is a destructive reseed the admin runs deliberately).
 const DEFAULT_TEMPLATES = [
   {
+    isCore: true, key: 'employee_onboarding', name: 'Employee Portal Onboarding',
+    description: 'Sent when an admin creates an employee portal account.',
+    subject: 'Welcome to your Wellvell employee portal, {{employeeName}}', heading: 'Your employee portal is ready',
+    body: 'Employee ID: {{employeeId}}\nLogin email: {{loginEmail}}\nTemporary password: {{temporaryPassword}}\n\nSign in and change your temporary password immediately.',
+    ctaLabel: 'Open Employee Portal', ctaUrl: '{{portalUrl}}', placeholders: ['employeeName', 'employeeId', 'loginEmail', 'temporaryPassword', 'portalUrl'],
+  },
+  {
     isCore: true,
     key: 'welcome',
     name: 'Welcome Email',

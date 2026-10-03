@@ -15,6 +15,18 @@ export const hireApplication = (id, data) => api.post(`/hiring/admin/application
 export const getEmployees = (params, options) => cachedGet('/hiring/admin/employees', params, options);
 export const getEmployee = (id, options) => cachedGet(`/hiring/admin/employees/${id}`, undefined, options);
 export const updateEmployee = (id, data) => api.put(`/hiring/admin/employees/${id}`, data);
+export const createEmployeePortal = (id, data = {}) => api.post(`/workforce/admin/employees/${id}/portal`, data);
+export const setEmployeePortalAccess = (id, active) => api.put(`/workforce/admin/employees/${id}/access`, { active });
+export const getWorkforceDashboard = () => cachedGet('/workforce/admin/dashboard');
+export const getReferrals = (params) => cachedGet('/workforce/admin/referrals', params);
+export const updateReferral = (id, data) => api.put(`/workforce/admin/referrals/${id}`, data);
+export const createReferralCommission = (id) => api.post(`/workforce/admin/referrals/${id}/commission`);
+export const getCommissions = (params) => cachedGet('/workforce/admin/commissions', params);
+export const updateCommission = (id, data) => api.put(`/workforce/admin/commissions/${id}`, data);
+export const getCompanyLedger = () => cachedGet('/workforce/admin/ledger');
+export const addCompanyExpense = (data) => api.post('/workforce/admin/ledger', data);
+export const getAnnouncements = () => cachedGet('/workforce/admin/announcements');
+export const createAnnouncement = (data) => api.post('/workforce/admin/announcements', data);
 export const getCertificateCandidates = () => cachedGet('/hiring/admin/certificates/candidates');
 export const getCertificateTemplate = (type) => cachedGet(`/hiring/admin/certificates/template/${type}`);
 export const saveCertificateTemplate = (type, data, signature) => {

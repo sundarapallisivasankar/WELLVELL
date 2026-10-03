@@ -23,6 +23,14 @@ const userSchema = new mongoose.Schema(
     // Blocking an admin (super-admin action) just flips this to false -
     // login already rejects inactive accounts. Meaningless for 'client'.
     isActive: { type: Boolean, default: true },
+    employee: { type: mongoose.Schema.Types.ObjectId, ref: 'Employee', unique: true, sparse: true },
+    mustChangePassword: { type: Boolean, default: false },
+    tokenVersion: { type: Number, default: 0, select: false },
+    notificationPreferences: {
+      emailAnnouncements: { type: Boolean, default: true },
+      emailReferralUpdates: { type: Boolean, default: true },
+      emailCommissionUpdates: { type: Boolean, default: true },
+    },
     // Only meaningful for role: 'admin'. super-admin always has full
     // access regardless of this flag; client ignores it entirely.
     permissions: {

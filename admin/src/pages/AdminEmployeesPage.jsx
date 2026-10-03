@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import AdminModal from "@/components/admin/AdminModal";
@@ -7,6 +7,8 @@ import {
   getEmployee,
   getEmployees,
   updateEmployee,
+  createEmployeePortal,
+  setEmployeePortalAccess,
 } from "@/services/adminService";
 
 const blanks = {
@@ -35,6 +37,8 @@ export default function AdminEmployeesPage() {
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
     [tab, setTab] = useState("profile"),
+    [search, setSearch] = useState(""),
+    [statusFilter, setStatusFilter] = useState(""),
     [error, setError] = useState("");
   const load = (force = false) => {
     setLoading(true);
@@ -46,6 +50,7 @@ export default function AdminEmployeesPage() {
   useEffect(() => {
     load();
   }, []);
+  const filteredItems = useMemo(() => items.filter((x) => (!statusFilter || x.status === statusFilter) && (!search || `${x.name} ${x.employeeId} ${x.personalEmail} ${x.jobTitle}`.toLowerCase().includes(search.toLowerCase()))), [items, search, statusFilter]);
   const edit = async (x) => {
     setSelected({ ...x, loading: true });
     setTab("profile");
@@ -108,6 +113,10 @@ export default function AdminEmployeesPage() {
           record.
         </p>
       </div>
+      <div className="grid sm:grid-cols-[1fr_220px] gap-3 mb-4">
+        <input className={inputClass} placeholder="Search name, ID, email or role" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <select className={inputClass} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="">All statuses</option>{["preboarding","active","on-leave","exited"].map((x)=><option key={x}>{x}</option>)}</select>
+      </div>
       <div className="glass-card overflow-hidden">
         {loading ? (
           <div className="p-5 space-y-3">
@@ -118,8 +127,8 @@ export default function AdminEmployeesPage() {
               />
             ))}
           </div>
-        ) : items.length ? (
-          items.map((x) => (
+        ) : filteredItems.length ? (
+          filteredItems.map((x) => (
             <div
               key={x._id}
               role="group"
@@ -199,6 +208,10 @@ export default function AdminEmployeesPage() {
               </div>
               {tab === "profile" && (
                 <div className="space-y-3">
+                  <div className="rounded-xl border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div><p className="text-sm font-medium">Employee portal</p><p className="text-xs text-slate-500">Referral code: {selected.referralCode || 'Created with portal access'}</p></div>
+                    {!selected.portalUser ? <button type="button" className="filter-pill-active" onClick={() => { setSaving(true); createEmployeePortal(selected._id).then((r) => { const value=r.data??r; window.alert(`Portal created. Temporary password: ${value.temporaryPassword}`); return edit(selected); }).catch((e)=>setError(e.message)).finally(()=>setSaving(false)); }}>Create portal access</button> : <button type="button" className="filter-pill" onClick={() => { const active=!selected.portalUser.isActive; setEmployeePortalAccess(selected._id,active).then(()=>edit(selected)).catch((e)=>setError(e.message)); }}>{selected.portalUser.isActive?'Block access':'Enable access'}</button>}
+                  </div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     {[
                       ["jobTitle", "Job title"],

@@ -6,6 +6,19 @@ const EmailTemplate = require('../models/EmailTemplate');
 const { sendEmail, sendTemplatedEmail } = require('../services/emailService');
 const { verifyOtp } = require('../services/otpService');
 const { success, created } = require('../utils/apiResponse');
+const Employee = require('../models/Employee');
+const Referral = require('../models/Referral');
+const crypto = require('crypto');
+
+const resolveReferrer = async (input) => {
+  const value = String(input || '').trim().toUpperCase();
+  if (!value) return null;
+  let filter;
+  if (/^\d{8}$/.test(value)) filter = { employeeId: `WV-${value.slice(0, 4)}-${value.slice(4)}` };
+  else if (/^WV-\d{4}-\d{4}$/.test(value)) filter = { employeeId: value };
+  else filter = { referralCode: value };
+  return Employee.findOne({ ...filter, status: { $in: ['preboarding', 'active', 'on-leave'] } });
+};
 
 // POST /api/quotes — public, called from the multi-step Free Quote form
 exports.createQuoteRequest = asyncHandler(async (req, res) => {
@@ -27,6 +40,15 @@ exports.createQuoteRequest = asyncHandler(async (req, res) => {
     ipAddress: req.ip,
     userAgent: req.headers['user-agent'],
   });
+  const employee = await resolveReferrer(quoteFields.referralInput);
+  const referral = await Referral.create({
+    referralNumber: `WVR-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+    employee: employee?._id || null, employeeIdSnapshot: employee?.employeeId || '', quote: quote._id,
+    source: employee ? (String(quoteFields.referralInput).toUpperCase().startsWith('WV-') && !/^WV-\d{4}-/.test(String(quoteFields.referralInput).toUpperCase()) ? 'link' : 'id') : 'independent',
+    clientSnapshot: { name: quote.fullName, email: quote.email, phone: quote.phone, organization: quote.organization, projectType: quote.projectType },
+    status: employee ? 'validated' : 'submitted', history: [{ status: employee ? 'validated' : 'submitted', note: employee ? `Matched ${employee.employeeId}` : 'Independent lead' }],
+  });
+  quote.referral = referral._id; await quote.save();
 
   // Notify the team a new lead came in, and send the branded "welcome"
   // lifecycle template to the client (editable from the admin portal's

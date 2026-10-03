@@ -485,6 +485,7 @@ export default function AdminApplicationsPage() {
                     Transfer only useful details into a separate employee
                     record.
                   </p>
+                  {!!selected.answers?.length && <fieldset className="rounded-xl border border-white/10 p-4"><legend className="px-2 text-sm font-medium">Copy application fields</legend><p className="text-xs text-slate-500 mb-3">Select only information needed in the employee profile. The original application remains unchanged.</p><div className="grid sm:grid-cols-2 gap-2">{selected.answers.map((answer) => <label key={answer.key} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={(form.applicationFieldKeys || []).includes(answer.key)} onChange={(e) => setForm((current) => ({ ...current, applicationFieldKeys: e.target.checked ? [...(current.applicationFieldKeys || []), answer.key] : (current.applicationFieldKeys || []).filter((key) => key !== answer.key) }))}/><span>{answer.label}</span></label>)}</div></fieldset>}
                   <input
                     required
                     className={inputClass}

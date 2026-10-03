@@ -43,6 +43,8 @@ const quoteRequestSchema = new mongoose.Schema(
       },
     ],
     additionalNotes: { type: String },
+    referralInput: { type: String, trim: true, maxlength: 40 },
+    referral: { type: mongoose.Schema.Types.ObjectId, ref: 'Referral' },
     status: { type: String, enum: QUOTE_STATUS, default: 'new' },
     isRead: { type: Boolean, default: false },
     // Links this lead back to its analytics journey (see Visitor.js) and
