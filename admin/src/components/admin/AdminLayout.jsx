@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   FiGrid, FiLayers, FiCpu, FiFolder, FiUsers, FiStar, FiFileText, FiMail, FiSend,
   FiBell, FiBarChart2, FiShield, FiUserCheck, FiSun, FiMoon, FiLogOut, FiMenu, FiX,
-  FiBriefcase,
+  FiBriefcase, FiKey,
 } from 'react-icons/fi';
 import Logo from '@/components/ui/Logo';
 import { useTheme } from '@/context/ThemeContext';
@@ -96,7 +96,7 @@ export default function AdminLayout({ children }) {
   useEffect(() => setMobileNavOpen(false), [location.pathname]);
 
   const navItems = isSuperAdmin
-    ? [...NAV_ITEMS, { to: '/admins', label: 'Admins', icon: FiUserCheck }]
+    ? [...NAV_ITEMS, { to: '/integrations', label: 'Integrations', icon: FiKey }, { to: '/admins', label: 'Admins', icon: FiUserCheck }]
     : NAV_ITEMS;
 
   return (

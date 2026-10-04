@@ -11,6 +11,7 @@ const connectDB = require('./config/db');
 const bootstrapSuperAdmin = require('./config/bootstrapAdmin');
 const bootstrapEmailTemplates = require('./config/bootstrapEmailTemplates');
 const startKeepAlive = require('./services/keepAlive');
+const { startIntegrationChangeStream } = require('./services/integrationChangeStream');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const { checkBlockedIP, detectSuspiciousInput } = require('./middleware/security');
@@ -64,6 +65,7 @@ app.use(assignVisitorId);
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 300,
+  skip: (req) => req.path.startsWith('/integrations/igris/v1'),
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Too many requests, please try again later.' },
@@ -110,6 +112,8 @@ app.use('/', require('./routes/sitemapRoute'));
 // --- Routes ---
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/admin/integrations', require('./routes/integrationAdminRoutes'));
+app.use('/api/integrations/igris/v1', require('./routes/integrationRoutes'));
 app.use('/api/services', require('./routes/serviceRoutes'));
 app.use('/api/technologies', require('./routes/technologyRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
@@ -139,12 +143,18 @@ const PORT = process.env.PORT || 5000;
 
 const start = async () => {
   await connectDB();
+  const stopIntegrationChangeStream = await startIntegrationChangeStream();
   await bootstrapSuperAdmin();
   await bootstrapEmailTemplates();
   startKeepAlive();
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });
+  const shutdown = () => {
+    stopIntegrationChangeStream().finally(() => server.close(() => process.exit(0)));
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 };
 
 start();

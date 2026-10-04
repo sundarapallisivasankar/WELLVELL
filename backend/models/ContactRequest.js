@@ -46,4 +46,7 @@ const contactRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+contactRequestSchema.index({ createdAt: -1 });
+contactRequestSchema.index({ updatedAt: 1, _id: 1 });
+
 module.exports = mongoose.model('ContactRequest', contactRequestSchema);

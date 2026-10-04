@@ -334,3 +334,26 @@ service lineup, past projects, or team. Everything there comes from `backend/see
 (and its frontend mirror in `client/src/data/fallbackData.js`) - swap that content for the
 real thing and it'll flow through the whole site automatically.
 ** Added Urls and Phone Number also 
+
+## Igris read-only integration API
+
+The backend exposes a separate v1 integration namespace for Igris. It uses expiring bearer
+keys; only a SHA-256 hash is stored in MongoDB, and the clear key is returned once when
+created. A Wellvell super-admin can manage keys using `GET` and `POST /api/admin/integrations`
+and `DELETE /api/admin/integrations/:id` with the existing admin JWT. Creation accepts a name, supported
+read scopes, and `expiresInDays` from 1 to 365. Example scopes are `summary:read`,
+`content:read`, `leads:read`, `hiring:read`, and `events:read`.
+
+Read-only routes are mounted at `/api/integrations/igris/v1`: `/capabilities`, `/summary`,
+`/portfolio-projects`, `/quotes`, `/contacts`, `/hiring/summary`, `/hiring/jobs`,
+`/hiring/applications`, and `/events?after=<sequence>&limit=100`. Cursor-based list endpoints
+cap at 100 items; event pages cap at 200. Summary/list fields omit customer and candidate
+names, emails, phone numbers, notes, and answers. Do not add fields to these projections
+without reviewing data sensitivity and scopes.
+
+The durable event feed currently watches portfolio projects, quotes, contacts, jobs,
+applications, and notifications. It stores event metadata only, persists its MongoDB
+resume token, and emits `resync_required` if the replica-set oplog no longer contains the
+saved resume point. MongoDB change streams and transactions require a replica set or
+sharded cluster. The integration key must be stored only in Igris Core's server-side
+secret manager, never in the public site, mobile app, or Cloudflare Worker.

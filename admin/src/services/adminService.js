@@ -71,6 +71,11 @@ export const updateAdminPermissions = (id, canWrite) => api.put(`/admin/${id}/pe
 export const blockAdmin = (id) => api.put(`/admin/${id}/block`);
 export const unblockAdmin = (id) => api.put(`/admin/${id}/unblock`);
 
+// --- Read-only Igris integration keys (super-admin only) ---
+export const getIntegrationClients = () => api.get('/admin/integrations');
+export const createIntegrationClient = (data) => api.post('/admin/integrations', data);
+export const revokeIntegrationClient = (id) => api.delete(`/admin/integrations/${id}`);
+
 // --- Leads: quotes + contact ---
 export const getQuotes = (params) => api.get('/quotes', { params });
 export const createManualQuote = (data) => api.post('/quotes/admin/manual', data);

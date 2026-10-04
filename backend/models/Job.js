@@ -52,6 +52,7 @@ const jobSchema = new mongoose.Schema({
 
 jobSchema.index({ status: 1, applicationDeadline: 1, createdAt: -1 });
 jobSchema.index({ department: 1, employmentType: 1, workplaceType: 1 });
+jobSchema.index({ updatedAt: 1, _id: 1 });
 
 module.exports = mongoose.model('Job', jobSchema);
 module.exports.BUILTIN_KEYS = BUILTIN_KEYS;

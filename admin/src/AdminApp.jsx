@@ -17,6 +17,7 @@ const AdminEmailTemplatesPage = lazy(() => import('@/pages/AdminEmailTemplatesPa
 const AdminAnalyticsPage = lazy(() => import('@/pages/AdminAnalyticsPage'));
 const AdminSecurityPage = lazy(() => import('@/pages/AdminSecurityPage'));
 const AdminsManagementPage = lazy(() => import('@/pages/AdminsManagementPage'));
+const IntegrationsPage = lazy(() => import('@/pages/IntegrationsPage'));
 const AdminHiringPage = lazy(() => import('@/pages/AdminHiringPage'));
 const AdminJobsPage = lazy(() => import('@/pages/AdminJobsPage'));
 const AdminApplicationsPage = lazy(() => import('@/pages/AdminApplicationsPage'));
@@ -75,6 +76,14 @@ export default function AdminApp() {
                   element={
                     <AdminProtectedRoute requireSuperAdmin>
                       <AdminsManagementPage />
+                    </AdminProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/integrations"
+                  element={
+                    <AdminProtectedRoute requireSuperAdmin>
+                      <IntegrationsPage />
                     </AdminProtectedRoute>
                   }
                 />
