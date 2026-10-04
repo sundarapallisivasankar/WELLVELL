@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const mongoSanitize = require('express-mongo-sanitize');
 const cookieParser = require('cookie-parser');
+const mongoose = require('mongoose');
 
 const connectDB = require('./config/db');
 const bootstrapSuperAdmin = require('./config/bootstrapAdmin');
@@ -143,9 +144,9 @@ const PORT = process.env.PORT || 5000;
 
 const start = async () => {
   await connectDB();
-  const stopIntegrationChangeStream = await startIntegrationChangeStream();
   await bootstrapSuperAdmin();
   await bootstrapEmailTemplates();
+  const stopIntegrationChangeStream = await startIntegrationChangeStream();
   startKeepAlive();
   const server = app.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
@@ -157,6 +158,14 @@ const start = async () => {
   process.once('SIGINT', shutdown);
 };
 
-start();
+start().catch(async (error) => {
+  console.error('Backend startup failed:', error.message);
+  try {
+    await mongoose.disconnect();
+  } catch (disconnectError) {
+    console.error('MongoDB disconnect failed:', disconnectError.message);
+  }
+  process.exitCode = 1;
+});
 
 module.exports = app;

@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js",
+    "dev": "node --watch server.js",
     "seed": "node seed/seed.js",
     "seed:destroy": "node seed/seed.js --destroy",
     "test": "node --test tests/*.test.js"
@@ -40,10 +40,7 @@
     "qrcode": "^1.5.4",
     "ua-parser-js": "^2.0.10"
   },
-  "devDependencies": {
-    "nodemon": "^3.1.4"
-  },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18.11.0"
   }
 }
