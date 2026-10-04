@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 
+// Startup migrates the legacy non-TTL index before explicitly creating indexes.
 const integrationSyncEventSchema = new mongoose.Schema({
   sequence: { type: Number, required: true, unique: true, index: true },
   eventId: { type: String, required: true, unique: true },
@@ -7,9 +8,9 @@ const integrationSyncEventSchema = new mongoose.Schema({
   resourceId: { type: String, required: true },
   action: { type: String, required: true, enum: ['created', 'updated', 'deleted', 'status_changed', 'resync_required'] },
   changedFields: [{ type: String, maxlength: 100 }],
-  occurredAt: { type: Date, required: true, index: true },
+  occurredAt: { type: Date, required: true },
   schemaVersion: { type: Number, default: 1 },
-}, { timestamps: false });
+}, { timestamps: false, autoIndex: false });
 
 integrationSyncEventSchema.index({ occurredAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 90 });
 

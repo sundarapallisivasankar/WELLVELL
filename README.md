@@ -106,7 +106,7 @@ create one at https://www.mongodb.com/cloud/atlas if you don't have one). Then:
 
 ```bash
 npm run seed     # populates sample services/projects/team/testimonials/FAQs/pricing
-npm run dev      # starts the API on http://localhost:5000 (requires nodemon, included)
+npm run dev      # starts the API on http://localhost:5000 with Node's built-in file watcher
 ```
 
 Confirm it's running: `curl http://localhost:5000/api/health`
@@ -179,6 +179,12 @@ Three separate deployments, all pointing at the one `backend`:
 4. Add the environment variables from `backend/.env.example` in Render's dashboard (real
    MongoDB Atlas URI, real `JWT_SECRET`/`SUPER_ADMIN_*`/`BREVO_API_KEY`/Cloudinary keys, and
    `CLIENT_URL`/`ADMIN_URL` once you have those - see below).
+
+On startup, the API converts any legacy `IntegrationSyncEvent.occurredAt` index
+to the configured 90-day TTL using MongoDB's `collMod` command, then creates the
+integration indexes. This requires MongoDB 5.1+ and a database user allowed to
+run `collMod`. Events older than 90 days
+become eligible for expiry. Migration errors are logged as startup failures.
 
 **Public site → Vercel**
 1. Import the repo in Vercel, set the root directory to `client/`.

@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+const initializeIntegrationIndexes = require('../config/integrationIndexes');
 const Application = require('../models/Application');
 const ContactRequest = require('../models/ContactRequest');
 const IntegrationSequence = require('../models/IntegrationSequence');
@@ -129,12 +130,7 @@ async function consume() {
 }
 
 async function startIntegrationChangeStream() {
-  const models = [IntegrationSequence, IntegrationSyncEvent, IntegrationSyncState];
-  await Promise.all(models.map(async (model) => {
-    try { await model.createCollection(); }
-    catch (error) { if (error.code !== 48) throw error; }
-    await model.createIndexes();
-  }));
+  await initializeIntegrationIndexes();
   stopping = false;
   void consume();
   return async () => {
