@@ -20,4 +20,6 @@ const projectSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+projectSchema.index({ updatedAt: 1, _id: 1 });
+
 module.exports = mongoose.model('Project', projectSchema);

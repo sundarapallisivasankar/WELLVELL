@@ -79,4 +79,7 @@ const quoteRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+quoteRequestSchema.index({ createdAt: -1 });
+quoteRequestSchema.index({ updatedAt: 1, _id: 1 });
+
 module.exports = mongoose.model('QuoteRequest', quoteRequestSchema);

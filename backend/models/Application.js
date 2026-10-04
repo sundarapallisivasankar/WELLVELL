@@ -53,7 +53,7 @@ const applicationSchema = new mongoose.Schema({
 applicationSchema.index({ job: 1, email: 1 }, { unique: true });
 applicationSchema.index({ job: 1, status: 1, createdAt: -1 });
 applicationSchema.index({ email: 1, createdAt: -1 });
+applicationSchema.index({ updatedAt: 1, _id: 1 });
 applicationSchema.index({ deleteAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('Application', applicationSchema);
-

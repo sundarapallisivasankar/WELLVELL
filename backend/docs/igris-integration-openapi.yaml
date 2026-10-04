@@ -1,0 +1,153 @@
+openapi: 3.1.0
+info:
+  title: Wellvell Igris Read-only Integration API
+  version: 1.0.0
+  description: Scoped, read-only service API. Responses omit applicant and customer contact details.
+servers:
+  - url: https://{wellvellBackendOrigin}
+    variables:
+      wellvellBackendOrigin:
+        default: api.example.invalid
+security:
+  - IgrisServiceBearer: []
+paths:
+  /api/integrations/igris/v1/capabilities:
+    get:
+      summary: Get resources permitted by this integration key
+      responses:
+        '200':
+          description: Supported version, scopes and resources
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CapabilitiesResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/summary:
+    get:
+      summary: Get privacy-preserving business counts for the current India day
+      description: Requires summary:read. Day boundaries use Asia/Kolkata.
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/portfolio-projects:
+    get:
+      summary: List public portfolio projects (not internal delivery projects)
+      parameters: [{ $ref: '#/components/parameters/UpdatedAfter' }, { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Cursor' }]
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/quotes:
+    get:
+      summary: List redacted quote metadata
+      parameters: [{ $ref: '#/components/parameters/UpdatedAfter' }, { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Cursor' }]
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/contacts:
+    get:
+      summary: List redacted contact-request metadata
+      parameters: [{ $ref: '#/components/parameters/UpdatedAfter' }, { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Cursor' }]
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/hiring/summary:
+    get:
+      summary: Get hiring counts and application stages
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/hiring/jobs:
+    get:
+      summary: List job metadata
+      parameters: [{ $ref: '#/components/parameters/UpdatedAfter' }, { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Cursor' }]
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/hiring/applications:
+    get:
+      summary: List redacted application metadata without candidate identity or answers
+      parameters: [{ $ref: '#/components/parameters/UpdatedAfter' }, { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Cursor' }]
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/integrations/igris/v1/events:
+    get:
+      summary: Read durable change events after a sequence number
+      parameters:
+        - name: after
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+      responses:
+        '200': { $ref: '#/components/responses/JsonSuccess' }
+        '410':
+          description: Event retention expired; perform a new permitted summary/resource sync.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    IgrisServiceBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: igris_live_* (opaque service credential)
+  parameters:
+    UpdatedAfter:
+      name: updatedAfter
+      in: query
+      schema: { type: string, format: date-time }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string, maxLength: 512 }
+  responses:
+    JsonSuccess:
+      description: Successful response
+      content:
+        application/json:
+          schema: { type: object, additionalProperties: true }
+    Unauthorized:
+      description: Missing, invalid, expired or revoked service credential
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Forbidden:
+      description: Credential does not include the endpoint's read scope
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+  schemas:
+    CapabilitiesResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: object
+          required: [version, readOnly, scopes, resources, eventFeed]
+          properties:
+            version: { type: integer, const: 1 }
+            readOnly: { type: boolean, const: true }
+            scopes: { type: array, items: { type: string } }
+            resources: { type: array, items: { type: string } }
+            eventFeed: { type: boolean }
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, const: false }
+        message: { type: string }
+        code: { type: string }
