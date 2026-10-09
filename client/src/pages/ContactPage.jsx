@@ -10,7 +10,7 @@ import { fadeUp, staggerContainer, viewportOnce } from '@/animations/variants';
 import { submitContactRequest } from '@/services/contentService';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/utils/socialLinks';
 
-const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '916304114648';
+const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '919059343677';
 const PHONE_RE = /^\+?\d{7,15}$/;
 
 const initialForm = { name: '', email: '', phone: '', subject: '', message: '' };
@@ -139,7 +139,7 @@ export default function ContactPage() {
         >
           <motion.div variants={fadeUp} className="glass-card p-6 flex flex-col gap-5">
             <ContactRow icon={FiMail} label="Email" value={CONTACT_EMAIL} href={`mailto:${CONTACT_EMAIL}`} />
-            <ContactRow icon={FiPhone} label="Phone" value="+91 63041 14648" href="tel:+916304114648" />
+            <ContactRow icon={FiPhone} label="Phone" value="+91 90593 43677" href="tel:+919059343677" />
             <ContactRow icon={FiMapPin} label="Location" value="Vijayawada, Andhra Pradesh, India" />
             <ContactRow icon={FiMessageCircle} label="WhatsApp" value="Chat with us" href={`https://wa.me/${WHATSAPP_NUMBER}`} external />
           </motion.div>

@@ -76,8 +76,8 @@ export default function Footer() {
         <div className="flex items-center gap-5">
           <Link to="/privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-slate-300 transition-colors">Terms of Service</Link>
-          <a href="tel:+916304114648" className="flex items-center gap-1.5 hover:text-slate-300 transition-colors">
-            <FiPhone size={13} /> +91 6304114648
+          <a href="tel:+919059343677" className="flex items-center gap-1.5 hover:text-slate-300 transition-colors">
+            <FiPhone size={13} /> +91 9059343677
           </a>
         </div>
       </div>
