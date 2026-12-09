@@ -29,6 +29,21 @@ export const getCompanyLedger = (options) => cachedGet('/workforce/admin/ledger'
 export const addCompanyExpense = (data) => api.post('/workforce/admin/ledger', data);
 export const updateCompanyExpense = (id, data) => api.put(`/workforce/admin/ledger/${id}`, data);
 export const deleteCompanyExpense = (id) => api.delete(`/workforce/admin/ledger/${id}`);
+
+// --- Finance & Client Projects ---
+export const getFinanceSummary = (options) => cachedGet('/finance/summary', undefined, options);
+export const getFinanceLedger = (params, options) => cachedGet('/finance/ledger', params, options);
+export const addFinanceLedgerEntry = (data) => api.post('/finance/ledger', data);
+export const updateFinanceLedgerEntry = (id, data) => api.put(`/finance/ledger/${id}`, data);
+export const deleteFinanceLedgerEntry = (id) => api.delete(`/finance/ledger/${id}`);
+export const getClientProjects = (params, options) => cachedGet('/finance/projects', params, options);
+export const createClientProject = (data) => api.post('/finance/projects', data);
+export const updateClientProject = (id, data) => api.put(`/finance/projects/${id}`, data);
+export const addClientProjectPayment = (id, data) => api.post(`/finance/projects/${id}/payments`, data);
+export const getProductsOverview = (options) => cachedGet('/finance/products', undefined, options);
+export const createProduct = (data) => api.post('/finance/products', data);
+export const addProductBuildCost = (id, data) => api.post(`/finance/products/${id}/build-cost`, data);
+export const recordProductSale = (id, data) => api.post(`/finance/products/${id}/sales`, data);
 export const getAnnouncements = (options) => cachedGet('/workforce/admin/announcements', undefined, options);
 export const createAnnouncement = (data) => api.post('/workforce/admin/announcements', data);
 export const updateAnnouncement = (id, data) => api.put(`/workforce/admin/announcements/${id}`, data);

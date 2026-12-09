@@ -1,3 +1,41 @@
+const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
+const CREDIT_ONLY_TYPES = new Set(['project-profit', 'project-payment', 'product-sale', 'direct-income']);
+const DEBIT_ONLY_TYPES = new Set(['project-cost', 'developer-payout', 'commission-payout', 'product-build', 'expense', 'maintenance']);
+const MANUAL_LEDGER_TYPES = new Set([
+  'direct-income',
+  'product-sale',
+  'product-build',
+  'project-cost',
+  'developer-payout',
+  'commission-payout',
+  'expense',
+  'maintenance',
+  'adjustment',
+]);
+
+const resolveDirection = (type, requestedDirection) => {
+  if (CREDIT_ONLY_TYPES.has(type)) return 'credit';
+  if (DEBIT_ONLY_TYPES.has(type)) return 'debit';
+  if (type === 'adjustment') return requestedDirection === 'credit' ? 'credit' : 'debit';
+  throw new Error('Unsupported transaction type.');
+};
+
+const recalculateProjectFinancials = ({ agreedAmount, directCosts = 0, developerCost = 0, payments = [] }) => {
+  const agreed = Number(agreedAmount);
+  const direct = Number(directCosts);
+  const developer = Number(developerCost);
+  if (![agreed, direct, developer].every(Number.isFinite)) throw new Error('Project amounts must be valid numbers.');
+  if ([agreed, direct, developer].some((v) => v < 0)) throw new Error('Project amounts cannot be negative.');
+
+  const totalPaid = round2(payments.reduce((sum, p) => sum + (Number(p?.amount) || 0), 0));
+  const pendingAmount = round2(Math.max(0, agreed - totalPaid));
+  const paymentStatus = totalPaid <= 0 ? 'unpaid' : pendingAmount <= 0 ? 'paid' : 'partial';
+  const netProfit = round2(Math.max(0, agreed - direct - developer));
+
+  return { agreedAmount: round2(agreed), directCosts: round2(direct), developerCost: round2(developer), totalPaid, pendingAmount, paymentStatus, netProfit };
+};
+
 const commissionRateForCompleted = (completedCount) => {
   const count = Math.max(0, Number(completedCount) || 0);
   if (count >= 10) return 10;
@@ -23,4 +61,13 @@ const calculateSettlement = ({ revenue, projectCosts, developerCost, completedCo
   return { distributableAmount, developerCost: developer, netProfit, rate, commissionAmount, retainedProfit: Math.round((netProfit - commissionAmount) * 100) / 100 };
 };
 
-module.exports = { commissionRateForCompleted, calculateSettlement };
+module.exports = {
+  round2,
+  CREDIT_ONLY_TYPES,
+  DEBIT_ONLY_TYPES,
+  MANUAL_LEDGER_TYPES,
+  resolveDirection,
+  recalculateProjectFinancials,
+  commissionRateForCompleted,
+  calculateSettlement,
+};
