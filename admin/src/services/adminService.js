@@ -44,6 +44,15 @@ export const getProductsOverview = (options) => cachedGet('/finance/products', u
 export const createProduct = (data) => api.post('/finance/products', data);
 export const addProductBuildCost = (id, data) => api.post(`/finance/products/${id}/build-cost`, data);
 export const recordProductSale = (id, data) => api.post(`/finance/products/${id}/sales`, data);
+
+// --- Maintenance Projects (Render auto-suspend & billing) ---
+export const getMaintenanceProjects = (options) => cachedGet('/maintenance', undefined, options);
+export const createMaintenanceProject = (data) => api.post('/maintenance', data);
+export const updateMaintenanceProject = (id, data) => api.put(`/maintenance/${id}`, data);
+export const deleteMaintenanceProject = (id) => api.delete(`/maintenance/${id}`);
+export const payMaintenanceProject = (id, data = {}) => api.post(`/maintenance/${id}/pay`, data);
+export const suspendMaintenanceProject = (id) => api.post(`/maintenance/${id}/suspend`);
+export const resumeMaintenanceProject = (id) => api.post(`/maintenance/${id}/resume`);
 export const getAnnouncements = (options) => cachedGet('/workforce/admin/announcements', undefined, options);
 export const createAnnouncement = (data) => api.post('/workforce/admin/announcements', data);
 export const updateAnnouncement = (id, data) => api.put(`/workforce/admin/announcements/${id}`, data);

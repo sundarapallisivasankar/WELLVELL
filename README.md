@@ -363,5 +363,27 @@ resume token, and emits `resync_required` if the replica-set oplog no longer con
 saved resume point. MongoDB change streams and transactions require a replica set or
 sharded cluster. The integration key must be stored only in Igris Core's server-side
 secret manager, never in the public site, mobile app, or Cloudflare Worker.
-updated finanace sector
+---
 
+## Business Finance, Client Projects, Products & Maintenance
+
+The admin portal (`admin/`) and backend (`backend/`) include four dedicated operational modules that share a unified **Company Balance** ledger (`CompanyTransaction`):
+
+- **Finance & Ledger (`/finance`, `/api/finance/summary`, `/api/finance/ledger`)**
+  - Tracks all company **Income (Credits)** and **Spendings (Debits)**—including project payments, product sales, maintenance fees, direct income, project costs, developer/commission payouts, product manufacturing costs, general expenses, and balance adjustments.
+  - Supports filtering by direction (`all`, `credit`, `debit`), searching by client/project/category/description/reference, and editing/deleting manual entries (super-admin).
+
+- **Client Projects & Partial Payments (`/client-projects`, `/api/finance/projects`)**
+  - Manages client deals with a **fixed agreed price**, **direct costs**, **developer cost**, and **expected net profit**.
+  - Supports **multiple partial payments** per project (`POST /api/finance/projects/:id/payments`), storing full payment history (`amount`, `paidAt`, `method`, `reference`, `note`) and automatically updating `totalPaid`, `pendingAmount`, and `paymentStatus` (`unpaid` / `partial` / `paid`).
+  - Every recorded payment immediately posts a `project-payment` credit to the Company Balance ledger.
+
+- **Products & Sales (`/products`, `/api/finance/products`)**
+  - Tracks products built using company funds: recording manufacturing/build spendings (`POST /api/finance/products/:id/build-cost`) debits Company Balance and adds to `buildCost`.
+  - Recording sales (`POST /api/finance/products/:id/sales`) updates stock/units sold, credits Company Balance (`product-sale`), and calculates net product ROI.
+
+- **Maintenance Projects & Render Auto-Suspend (`/maintenance-projects`, `/api/maintenance`)**
+  - Tracks client websites with frontend/backend URLs, monthly maintenance fees, billing cycle days, and a live due-date countdown timer.
+  - Stores a per-project **Render Service ID** and **Render API Key** (masked in API responses) so each client project can live on a separate Render account.
+  - A background `node-cron` scheduler (`backend/services/maintenanceService.js`) checks every 15 minutes and automatically calls Render's `/suspend` API when `autoShutdown` is enabled and `nextDueAt` expires.
+  - Clicking **Mark Paid & Revoke** (`POST /api/maintenance/:id/pay`) credits `maintenance-fee` to Company Balance, resets the monthly timer, and calls Render's `/resume` API to bring the backend back online. Manual **Suspend** and **Resume** controls are also available.

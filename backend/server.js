@@ -12,6 +12,7 @@ const connectDB = require('./config/db');
 const bootstrapSuperAdmin = require('./config/bootstrapAdmin');
 const bootstrapEmailTemplates = require('./config/bootstrapEmailTemplates');
 const startKeepAlive = require('./services/keepAlive');
+const { startMaintenanceScheduler } = require('./services/maintenanceService');
 const { startIntegrationChangeStream } = require('./services/integrationChangeStream');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -135,6 +136,7 @@ app.use('/api/settings', require('./routes/siteSettingsRoutes'));
 app.use('/api/hiring', require('./routes/hiringRoutes'));
 app.use('/api/workforce', require('./routes/workforceRoutes'));
 app.use('/api/finance', require('./routes/financeRoutes'));
+app.use('/api/maintenance', require('./routes/maintenanceRoutes'));
 // Future routes (Invoice) will mount the same way once the client
 // portal needs them — the model already exists.
 
@@ -149,6 +151,7 @@ const start = async () => {
   await bootstrapEmailTemplates();
   const stopIntegrationChangeStream = await startIntegrationChangeStream();
   startKeepAlive();
+  startMaintenanceScheduler();
   const server = app.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
   });

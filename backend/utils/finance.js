@@ -1,6 +1,6 @@
 const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
-const CREDIT_ONLY_TYPES = new Set(['project-profit', 'project-payment', 'product-sale', 'direct-income']);
+const CREDIT_ONLY_TYPES = new Set(['project-profit', 'project-payment', 'product-sale', 'maintenance-fee', 'direct-income']);
 const DEBIT_ONLY_TYPES = new Set(['project-cost', 'developer-payout', 'commission-payout', 'product-build', 'expense', 'maintenance']);
 const MANUAL_LEDGER_TYPES = new Set([
   'direct-income',

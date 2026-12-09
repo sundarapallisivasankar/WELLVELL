@@ -27,6 +27,7 @@ const AdminWorkforcePage = lazy(() => import('@/pages/AdminWorkforcePageV2'));
 const AdminFinancePage = lazy(() => import('@/pages/AdminFinancePage'));
 const AdminClientProjectsPage = lazy(() => import('@/pages/AdminClientProjectsPage'));
 const AdminProductsPage = lazy(() => import('@/pages/AdminProductsPage'));
+const AdminMaintenancePage = lazy(() => import('@/pages/AdminMaintenancePage'));
 
 function RouteFallback() {
   return (
@@ -76,6 +77,7 @@ export default function AdminApp() {
                 <Route path="/finance" element={<AdminFinancePage />} />
                 <Route path="/client-projects" element={<AdminClientProjectsPage />} />
                 <Route path="/products" element={<AdminProductsPage />} />
+                <Route path="/maintenance-projects" element={<AdminMaintenancePage />} />
                 <Route path="/workforce" element={<AdminWorkforcePage />} />
                 <Route
                   path="/admins"
