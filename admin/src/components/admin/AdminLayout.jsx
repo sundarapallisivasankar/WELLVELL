@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   FiGrid, FiLayers, FiCpu, FiFolder, FiUsers, FiStar, FiFileText, FiMail, FiSend,
   FiBell, FiBarChart2, FiShield, FiUserCheck, FiSun, FiMoon, FiLogOut, FiMenu, FiX,
-  FiBriefcase, FiKey,
+  FiBriefcase, FiKey, FiDollarSign, FiCreditCard, FiPackage,
 } from 'react-icons/fi';
 import Logo from '@/components/ui/Logo';
 import { useTheme } from '@/context/ThemeContext';
@@ -18,6 +18,9 @@ const NAV_ITEMS = [
   { to: '/projects', label: 'Projects', icon: FiFolder },
   { to: '/team', label: 'Team', icon: FiUsers },
   { to: '/hiring', label: 'Hiring', icon: FiBriefcase },
+  { to: '/finance', label: 'Finance & Ledger', icon: FiDollarSign },
+  { to: '/client-projects', label: 'Client Projects', icon: FiCreditCard },
+  { to: '/products', label: 'Products & Sales', icon: FiPackage },
   { to: '/workforce', label: 'Employees & Referrals', icon: FiUserCheck },
   { to: '/testimonials', label: 'Testimonials', icon: FiStar },
   { to: '/quotes', label: 'Quotes', icon: FiFileText },
