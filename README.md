@@ -363,3 +363,5 @@ resume token, and emits `resync_required` if the replica-set oplog no longer con
 saved resume point. MongoDB change streams and transactions require a replica set or
 sharded cluster. The integration key must be stored only in Igris Core's server-side
 secret manager, never in the public site, mobile app, or Cloudflare Worker.
+updated finanace sector
+
