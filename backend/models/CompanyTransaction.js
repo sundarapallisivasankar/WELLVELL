@@ -4,6 +4,7 @@ const TRANSACTION_TYPES = [
   'project-profit',
   'project-payment',
   'product-sale',
+  'maintenance-fee',
   'direct-income',
   'project-cost',
   'developer-payout',

@@ -50,6 +50,7 @@ test('settlement rejects invalid financial inputs', () => {
 test('resolveDirection maps credit, debit, and adjustment types', () => {
   assert.equal(resolveDirection('direct-income'), 'credit');
   assert.equal(resolveDirection('product-sale'), 'credit');
+  assert.equal(resolveDirection('maintenance-fee'), 'credit');
   assert.equal(resolveDirection('maintenance'), 'debit');
   assert.equal(resolveDirection('product-build'), 'debit');
   assert.equal(resolveDirection('adjustment', 'credit'), 'credit');
