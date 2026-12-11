@@ -5,7 +5,6 @@ const CompanyTransaction = require('../models/CompanyTransaction');
 const Product = require('../models/Product');
 const ProductSale = require('../models/ProductSale');
 const {
-  MANUAL_LEDGER_TYPES,
   resolveDirection,
   recalculateProjectFinancials,
   round2,
@@ -13,12 +12,13 @@ const {
 
 const clean = (v, max = 500) => String(v ?? '').trim().slice(0, max);
 const generateProjectCode = () => `PRJ-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+const ALL_LEDGER_TYPES = new Set(CompanyTransaction.TRANSACTION_TYPES);
 
-/** Validates and normalizes a manual ledger payload for create or update. */
+/** Validates and normalizes a ledger payload for create or update. */
 const parseManualEntry = (body, existing = null) => {
   const type = body.type ?? existing?.type ?? 'expense';
-  if (!MANUAL_LEDGER_TYPES.has(type)) {
-    throw Object.assign(new Error('Unsupported manual transaction type.'), { statusCode: 400 });
+  if (!ALL_LEDGER_TYPES.has(type)) {
+    throw Object.assign(new Error('Unsupported transaction type.'), { statusCode: 400 });
   }
   const amount = body.amount !== undefined ? Number(body.amount) : existing?.amount;
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -138,10 +138,10 @@ exports.addLedgerEntry = asyncHandler(async (req, res) => {
 });
 
 exports.updateLedgerEntry = asyncHandler(async (req, res) => {
-  const item = await CompanyTransaction.findOne({ _id: req.params.id, type: { $in: [...MANUAL_LEDGER_TYPES] } });
+  const item = await CompanyTransaction.findById(req.params.id);
   if (!item) {
     res.status(404);
-    throw new Error('Editable ledger entry not found. Auto-settled project credits cannot be edited here.');
+    throw new Error('Ledger entry not found.');
   }
   Object.assign(item, parseManualEntry(req.body, item));
   await item.save();
@@ -149,10 +149,10 @@ exports.updateLedgerEntry = asyncHandler(async (req, res) => {
 });
 
 exports.deleteLedgerEntry = asyncHandler(async (req, res) => {
-  const item = await CompanyTransaction.findOneAndDelete({ _id: req.params.id, type: { $in: [...MANUAL_LEDGER_TYPES] } });
+  const item = await CompanyTransaction.findByIdAndDelete(req.params.id);
   if (!item) {
     res.status(404);
-    throw new Error('Deletable ledger entry not found.');
+    throw new Error('Ledger entry not found.');
   }
   res.json({ success: true, message: 'Ledger entry deleted.' });
 });
