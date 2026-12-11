@@ -16,6 +16,9 @@ const TYPE_OPTIONS = {
   credit: [
     { value: 'direct-income', label: 'Direct Income' },
     { value: 'product-sale', label: 'Product Sale' },
+    { value: 'maintenance-fee', label: 'Maintenance Fee' },
+    { value: 'project-payment', label: 'Project Payment' },
+    { value: 'project-profit', label: 'Project Profit' },
     { value: 'adjustment', label: 'Balance Adjustment (+)' },
   ],
   debit: [
@@ -29,7 +32,6 @@ const TYPE_OPTIONS = {
   ],
 };
 
-const AUTO_SETTLED_TYPES = new Set(['project-profit', 'project-payment']);
 const EMPTY_FORM = {
   direction: 'credit',
   type: 'direct-income',
@@ -357,7 +359,6 @@ export default function AdminFinancePage() {
                 {ledger.map((item) => {
                   const client = item.clientName || item.clientProject?.clientName || item.referral?.clientSnapshot?.name;
                   const project = item.projectName || item.clientProject?.projectName || item.referral?.referralNumber;
-                  const editable = !AUTO_SETTLED_TYPES.has(item.type);
                   return (
                     <tr key={item._id} className="border-t border-white/5">
                       <td className="p-4 whitespace-nowrap text-slate-400">
@@ -390,8 +391,7 @@ export default function AdminFinancePage() {
                       </td>
                       {isSuperAdmin && (
                         <td className="p-4">
-                          {editable && (
-                            <div className="flex gap-2 justify-end">
+                          <div className="flex gap-2 justify-end">
                               <button
                                 type="button"
                                 onClick={() => startEdit(item)}
@@ -409,7 +409,6 @@ export default function AdminFinancePage() {
                                 <FiTrash2 />
                               </button>
                             </div>
-                          )}
                         </td>
                       )}
                     </tr>
